@@ -1,0 +1,48 @@
+{
+  "format": 1,
+  "about": "Last Horizon, by Nohbdy. Release 1, build 08d417cc.",
+  "game": "last-horizon",
+  "release": 1,
+  "build": "08d417cc",
+  "files": [
+    {
+      "part": "style",
+      "name": "style.b2124eee.css",
+      "as": "style",
+      "bytes": 202573,
+      "sha256": "7dbc2b135e6c3f7e9dfb3c989cdf1ba353b1131727b35eb966b93ba207913831",
+      "commit": "13dcd68b348826d111f2e715f5971a1505be839b"
+    },
+    {
+      "part": "skies",
+      "name": "skies.3ecc94a9.json",
+      "as": "data",
+      "bytes": 269504,
+      "sha256": "cccb8eda998f4870ce72d1ae10e2a44f2c81ae5af4552888149d3a79812708bb",
+      "commit": "13dcd68b348826d111f2e715f5971a1505be839b",
+      "sets": {
+        "LH_SKY_DAY": "day",
+        "LH_SKY_DUSK": "dusk"
+      }
+    },
+    {
+      "part": "worlds",
+      "name": "worlds.43a1db57.json",
+      "as": "data",
+      "bytes": 353995,
+      "sha256": "cf2dee70d46c56ff5bcf59bb8e487b82472adc63ece3c7ccfede0fdb994b66d8",
+      "commit": "13dcd68b348826d111f2e715f5971a1505be839b",
+      "sets": {
+        "LH_WORLDS_PACKED": "packed"
+      }
+    },
+    {
+      "part": "game",
+      "name": "game.08d417cc.js",
+      "as": "script",
+      "bytes": 3015416,
+      "sha256": "a1f9941c7e9a634dae250ae23223702f24c50fe4731189a728a3247dab4a38e5",
+      "commit": "13dcd68b348826d111f2e715f5971a1505be839b"
+    }
+  ]
+}
