@@ -1,8 +1,8 @@
 {
   "format": 2,
-  "about": "Last Horizon, by Nohbdy. Release 4, build 83c5305c.",
+  "about": "Last Horizon, by Nohbdy. Release 5, build 83c5305c.",
   "game": "last-horizon",
-  "release": 4,
+  "release": 5,
   "build": "83c5305c",
   "key": "last-horizon/key-1",
   "files": [
@@ -168,12 +168,12 @@
     },
     {
       "part": "world-valdris",
-      "name": "world-valdris.5a61a808.json",
+      "name": "world-valdris.1a22ebaa.json",
       "as": "world",
       "sealed": false,
-      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
-      "bytes": 31828,
-      "sha256": "5a61a808080037c0715f72cd296bb71635f3b24baf786fa801ffbd7da5058097"
+      "commit": "ba522568dfc131fc665cd8c3975b066d8470a56b",
+      "bytes": 64849,
+      "sha256": "1a22ebaacc0837dd1647a9ccd624120399c2eab254f5942c8edd16c72accb6af"
     },
     {
       "part": "ready-alacria",
