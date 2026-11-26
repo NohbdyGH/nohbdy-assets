@@ -1,8 +1,8 @@
 {
   "format": 2,
-  "about": "Last Horizon, by Nohbdy. Release 2, build 83c5305c.",
+  "about": "Last Horizon, by Nohbdy. Release 3, build 83c5305c.",
   "game": "last-horizon",
-  "release": 2,
+  "release": 3,
   "build": "83c5305c",
   "key": "last-horizon/key-1",
   "files": [
@@ -69,111 +69,111 @@
     },
     {
       "part": "world-gate-breaker",
-      "name": "world-gate-breaker.27959be3.json",
+      "name": "world-gate-breaker.b9e854c4.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 52218,
-      "sha256": "27959be37499be6faefa85bd93bd85617c1c6be0cd2f8d8acb0d72bb5f48eb8b"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 52661,
+      "sha256": "b9e854c4ddfb0a2339bd97ba419e5c818423faef9fc102a3752b2b148b1f5d81"
     },
     {
       "part": "world-present-day",
-      "name": "world-present-day.51d6c3fb.json",
+      "name": "world-present-day.f02d9c4c.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 52742,
-      "sha256": "51d6c3fb136abf3b7b47e76f3d72816bc4b2e3f7b5478909a3360692f602b9dd"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 53182,
+      "sha256": "f02d9c4c39076403164c00897d0e73d25b010b871773a13505f1f528f833ac97"
     },
     {
       "part": "world-web-of-shadows",
-      "name": "world-web-of-shadows.67f1cbc0.json",
+      "name": "world-web-of-shadows.8d3ed583.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 53643,
-      "sha256": "67f1cbc02b6af13d6865ce9e653601fecd2c0624fde8905a08f8fc4718434b7a"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 54092,
+      "sha256": "8d3ed583ded9d5e76ac7f5fd5bff0533167383173142f83295481b0b7635d908"
     },
     {
       "part": "world-dead-highways",
-      "name": "world-dead-highways.b8f84053.json",
+      "name": "world-dead-highways.9341fb79.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 49188,
-      "sha256": "b8f840534ab2c369a86be8e9ee18ee6dc60d01dbd9709cb876456d2527d48da0"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 49634,
+      "sha256": "9341fb7996548433b0f9c78db800d479b3e5f0703eeaae4daeee8961baa3f508"
     },
     {
       "part": "world-arcane-meridian",
-      "name": "world-arcane-meridian.3175f0b3.json",
+      "name": "world-arcane-meridian.9a1db3c0.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 52889,
-      "sha256": "3175f0b31735b4169ea9345930ce3e4f39926c2df2251a18b5abb080082d263e"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 53341,
+      "sha256": "9a1db3c0aaba8a712a611b07ed5f276cdf5d619367695d09544e12225e4f7e15"
     },
     {
       "part": "world-death-note",
-      "name": "world-death-note.7bb1316d.json",
+      "name": "world-death-note.e0859ff6.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 55499,
-      "sha256": "7bb1316d3f2905a807923a643c0d0672f84898af072d356974a032e298ffb99b"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 55936,
+      "sha256": "e0859ff68ef56d90e8b22e77d1999855e23948546b6f5e531f137929a4f57f54"
     },
     {
       "part": "world-gotham-nights",
-      "name": "world-gotham-nights.d340cb6e.json",
+      "name": "world-gotham-nights.0581c96a.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 54967,
-      "sha256": "d340cb6e70f4d11ee620fa66c25b43d29c2190aede2b03a93d703dc6b4844c18"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 55413,
+      "sha256": "0581c96a381ccc0272b38541b9c83e43d35db1046dd183c0caeb1a1f404d4894"
     },
     {
       "part": "world-night-city",
-      "name": "world-night-city.8f46f07d.json",
+      "name": "world-night-city.54f5a9a8.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 53523,
-      "sha256": "8f46f07deff2fdab2234a58e2452d31d7660d0e24908bd6cad46c432d998ca8b"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 53960,
+      "sha256": "54f5a9a885458cb5528992dd14cdff4bcef4c2b1dce448c4772dcb70df93fae9"
     },
     {
       "part": "world-hero-rising",
-      "name": "world-hero-rising.a9534fc5.json",
+      "name": "world-hero-rising.3d822b05.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 67539,
-      "sha256": "a9534fc5cc0e3baf5d04a811d737d3d9f188679edc8c96146de606dd9a602d0e"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 67979,
+      "sha256": "3d822b05ae0947e58455e8a8d08cb638438a18eaf7ee82c727b1d3747fa6c970"
     },
     {
       "part": "world-ward-twenty",
-      "name": "world-ward-twenty.b34da89d.json",
+      "name": "world-ward-twenty.17fb5e18.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 58600,
-      "sha256": "b34da89dcb33e2ca282f23fb2ab38b767a4af35f2794c40d4928f1eb50ca7d0f"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 59040,
+      "sha256": "17fb5e1834813b42190beccdf5939f3fff1c9e6944f0ef2ac7caeba2dc6aa6c3"
     },
     {
       "part": "world-aincrad-bleeds",
-      "name": "world-aincrad-bleeds.98383d9d.json",
+      "name": "world-aincrad-bleeds.d846965b.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 53203,
-      "sha256": "98383d9ddb461dc9d61db752f54c40de96fa3d4a956a0d7f7448e1abbdca9080"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 53652,
+      "sha256": "d846965b62000eaafa3b8b07dbe0ac7463f9004c03b2807ad69955c92b601e24"
     },
     {
       "part": "world-valdris",
-      "name": "world-valdris.abc940ce.json",
+      "name": "world-valdris.5a61a808.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 31681,
-      "sha256": "abc940cee44cf6b919fefd585c8c6123be6da04ee7c83ce0e2839e4997d97ce0"
+      "commit": "0b1f5ade4365dcaaceca5079eb0fd00266ccbb18",
+      "bytes": 31828,
+      "sha256": "5a61a808080037c0715f72cd296bb71635f3b24baf786fa801ffbd7da5058097"
     },
     {
       "part": "ready-alacria",
