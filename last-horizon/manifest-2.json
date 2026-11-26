@@ -1,8 +1,8 @@
 {
   "format": 2,
-  "about": "Last Horizon, by Nohbdy. Release 3, build 83c5305c.",
+  "about": "Last Horizon, by Nohbdy. Release 4, build 83c5305c.",
   "game": "last-horizon",
-  "release": 3,
+  "release": 4,
   "build": "83c5305c",
   "key": "last-horizon/key-1",
   "files": [
@@ -60,12 +60,12 @@
     },
     {
       "part": "world-alacria",
-      "name": "world-alacria.542b797f.json",
+      "name": "world-alacria.e65caae2.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 82353,
-      "sha256": "542b797f83e2a9829c4c89014e00298f2d8f2fa96d643f833ab0f7181b8c6c02"
+      "commit": "89076cdf1bd9488392b9b0f5533af7b74b89044e",
+      "bytes": 82781,
+      "sha256": "e65caae2694caf0dbbb25611b051a77dff2add2ef1d8e05e82f02a91204d8131"
     },
     {
       "part": "world-gate-breaker",
