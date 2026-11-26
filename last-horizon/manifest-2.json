@@ -1,8 +1,8 @@
 {
   "format": 2,
-  "about": "Last Horizon, by Nohbdy. Release 5, build 83c5305c.",
+  "about": "Last Horizon, by Nohbdy. Release 6, build 83c5305c.",
   "game": "last-horizon",
-  "release": 5,
+  "release": 6,
   "build": "83c5305c",
   "key": "last-horizon/key-1",
   "files": [
@@ -36,15 +36,15 @@
     },
     {
       "part": "worlds-index",
-      "name": "worlds-index.cfe64228.json",
+      "name": "worlds-index.93576b2e.json",
       "as": "data",
       "sets": {
         "LH_WORLDS_INDEX": "worlds"
       },
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 6386,
-      "sha256": "cfe64228ab6075c82b8a9bad31c997038df75970c470527cfc72545a517f6ae6"
+      "commit": "0210b4a332e6e07c8645efa4ff09d320887cd42e",
+      "bytes": 6399,
+      "sha256": "93576b2ea3e2d64706e3b6823558e757fca8369ecb7ca0eabdfeb0d166a68c7e"
     },
     {
       "part": "game",
@@ -168,12 +168,12 @@
     },
     {
       "part": "world-valdris",
-      "name": "world-valdris.1a22ebaa.json",
+      "name": "world-valdris.99eeab32.json",
       "as": "world",
       "sealed": false,
-      "commit": "ba522568dfc131fc665cd8c3975b066d8470a56b",
-      "bytes": 64849,
-      "sha256": "1a22ebaacc0837dd1647a9ccd624120399c2eab254f5942c8edd16c72accb6af"
+      "commit": "0210b4a332e6e07c8645efa4ff09d320887cd42e",
+      "bytes": 64901,
+      "sha256": "99eeab32baadd7d143c96ab930f9113d547e86f22cc1194e45390b58cf6b3501"
     },
     {
       "part": "ready-alacria",
