@@ -1,0 +1,296 @@
+{
+  "format": 2,
+  "about": "Last Horizon, by Nohbdy. Release 2, build 83c5305c.",
+  "game": "last-horizon",
+  "release": 2,
+  "build": "83c5305c",
+  "key": "last-horizon/key-1",
+  "files": [
+    {
+      "part": "style",
+      "name": "style.ef96f89f.nhv",
+      "as": "style",
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 235873,
+      "sha256": "ef96f89f0b87ac51e63dd0f11e1b1bb0ac33ce173eb5c1f07ca1313597a998a7",
+      "plain": {
+        "bytes": 235832,
+        "sha256": "fd9668b34fc93d0929cb98b3ee0cb67cf2029ba0b228a29d3553ac4e249a0e15"
+      }
+    },
+    {
+      "part": "skies",
+      "name": "skies.e6ecad01.nhv",
+      "as": "data",
+      "sets": {
+        "LH_SKY_DAY": "day",
+        "LH_SKY_DUSK": "dusk"
+      },
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 269553,
+      "sha256": "e6ecad014ca91242ee1fa5083c89d449782036248660e1f7f44ca25ac8f2454b",
+      "plain": {
+        "bytes": 269504,
+        "sha256": "cccb8eda998f4870ce72d1ae10e2a44f2c81ae5af4552888149d3a79812708bb"
+      }
+    },
+    {
+      "part": "worlds-index",
+      "name": "worlds-index.cfe64228.json",
+      "as": "data",
+      "sets": {
+        "LH_WORLDS_INDEX": "worlds"
+      },
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 6386,
+      "sha256": "cfe64228ab6075c82b8a9bad31c997038df75970c470527cfc72545a517f6ae6"
+    },
+    {
+      "part": "game",
+      "name": "game.bd5737af.nhv",
+      "as": "script",
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 3367133,
+      "sha256": "bd5737af780df984dfde12e6a3ce420b6c8fb78afb5ed4e02be1c3b0c6141bcb",
+      "plain": {
+        "bytes": 3367085,
+        "sha256": "adaf38a5fcd863a71d27f0f3cde817214991a8c31db5afe76e24afba28329d24"
+      }
+    },
+    {
+      "part": "world-alacria",
+      "name": "world-alacria.542b797f.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 82353,
+      "sha256": "542b797f83e2a9829c4c89014e00298f2d8f2fa96d643f833ab0f7181b8c6c02"
+    },
+    {
+      "part": "world-gate-breaker",
+      "name": "world-gate-breaker.27959be3.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 52218,
+      "sha256": "27959be37499be6faefa85bd93bd85617c1c6be0cd2f8d8acb0d72bb5f48eb8b"
+    },
+    {
+      "part": "world-present-day",
+      "name": "world-present-day.51d6c3fb.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 52742,
+      "sha256": "51d6c3fb136abf3b7b47e76f3d72816bc4b2e3f7b5478909a3360692f602b9dd"
+    },
+    {
+      "part": "world-web-of-shadows",
+      "name": "world-web-of-shadows.67f1cbc0.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 53643,
+      "sha256": "67f1cbc02b6af13d6865ce9e653601fecd2c0624fde8905a08f8fc4718434b7a"
+    },
+    {
+      "part": "world-dead-highways",
+      "name": "world-dead-highways.b8f84053.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 49188,
+      "sha256": "b8f840534ab2c369a86be8e9ee18ee6dc60d01dbd9709cb876456d2527d48da0"
+    },
+    {
+      "part": "world-arcane-meridian",
+      "name": "world-arcane-meridian.3175f0b3.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 52889,
+      "sha256": "3175f0b31735b4169ea9345930ce3e4f39926c2df2251a18b5abb080082d263e"
+    },
+    {
+      "part": "world-death-note",
+      "name": "world-death-note.7bb1316d.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 55499,
+      "sha256": "7bb1316d3f2905a807923a643c0d0672f84898af072d356974a032e298ffb99b"
+    },
+    {
+      "part": "world-gotham-nights",
+      "name": "world-gotham-nights.d340cb6e.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 54967,
+      "sha256": "d340cb6e70f4d11ee620fa66c25b43d29c2190aede2b03a93d703dc6b4844c18"
+    },
+    {
+      "part": "world-night-city",
+      "name": "world-night-city.8f46f07d.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 53523,
+      "sha256": "8f46f07deff2fdab2234a58e2452d31d7660d0e24908bd6cad46c432d998ca8b"
+    },
+    {
+      "part": "world-hero-rising",
+      "name": "world-hero-rising.a9534fc5.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 67539,
+      "sha256": "a9534fc5cc0e3baf5d04a811d737d3d9f188679edc8c96146de606dd9a602d0e"
+    },
+    {
+      "part": "world-ward-twenty",
+      "name": "world-ward-twenty.b34da89d.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 58600,
+      "sha256": "b34da89dcb33e2ca282f23fb2ab38b767a4af35f2794c40d4928f1eb50ca7d0f"
+    },
+    {
+      "part": "world-aincrad-bleeds",
+      "name": "world-aincrad-bleeds.98383d9d.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 53203,
+      "sha256": "98383d9ddb461dc9d61db752f54c40de96fa3d4a956a0d7f7448e1abbdca9080"
+    },
+    {
+      "part": "world-valdris",
+      "name": "world-valdris.abc940ce.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 31681,
+      "sha256": "abc940cee44cf6b919fefd585c8c6123be6da04ee7c83ce0e2839e4997d97ce0"
+    },
+    {
+      "part": "ready-alacria",
+      "name": "ready-alacria.f0f2b4fe.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 55920,
+      "sha256": "f0f2b4fef32dd6c582cccfcfb3a9e30b0fb22b1411720a4bec3e449db69e244a"
+    },
+    {
+      "part": "ready-gate-breaker",
+      "name": "ready-gate-breaker.ac85b151.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 33973,
+      "sha256": "ac85b151416e4ce85e2c9252bde766233996f940af359e342bdfa2b2879a699b"
+    },
+    {
+      "part": "ready-present-day",
+      "name": "ready-present-day.7ffee998.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 32560,
+      "sha256": "7ffee998ee1333069f89cab4bbcee11dead3265d6d0bc564a7751ab043145ef7"
+    },
+    {
+      "part": "ready-web-of-shadows",
+      "name": "ready-web-of-shadows.bd0c2a9e.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 34639,
+      "sha256": "bd0c2a9e376ae89a5d4493a356f22928084f8b01beef78ac57360ba074f1173a"
+    },
+    {
+      "part": "ready-dead-highways",
+      "name": "ready-dead-highways.837d36eb.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 35754,
+      "sha256": "837d36eb576568be1b30fd6f2922ad4cd4d237a7e06542be29b2b4c3506bea30"
+    },
+    {
+      "part": "ready-arcane-meridian",
+      "name": "ready-arcane-meridian.fecbb842.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 37904,
+      "sha256": "fecbb8424c55476ddd1a205d40fe45e20de10f2930d8fdd2ba0f758dac6ea0e4"
+    },
+    {
+      "part": "ready-death-note",
+      "name": "ready-death-note.b4da97f2.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 32991,
+      "sha256": "b4da97f2c7e8339019ad7a6db9fd2795ffe5432d1c8e9c31f273e5cfb3b23c00"
+    },
+    {
+      "part": "ready-gotham-nights",
+      "name": "ready-gotham-nights.dbeec0e4.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 33254,
+      "sha256": "dbeec0e4636eee11f421357f7747fb207b9591958205a1a9b67cf14ee5572afa"
+    },
+    {
+      "part": "ready-night-city",
+      "name": "ready-night-city.d1068a89.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 34983,
+      "sha256": "d1068a89ce03f461edd32595c48e356d2c31d9563e17057b5e06964d2ceefc2e"
+    },
+    {
+      "part": "ready-hero-rising",
+      "name": "ready-hero-rising.3b80dde4.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 40508,
+      "sha256": "3b80dde478034bd02954eb536f2ccfb9342afb40a62db2da7190ffa720fde343"
+    },
+    {
+      "part": "ready-ward-twenty",
+      "name": "ready-ward-twenty.7db8b7ac.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 34612,
+      "sha256": "7db8b7aca2e4ee596e9cb90eb101344c4a10d18b73fd6597698199fac9ba6e97"
+    },
+    {
+      "part": "ready-aincrad-bleeds",
+      "name": "ready-aincrad-bleeds.a2756023.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 32335,
+      "sha256": "a2756023c363e22db4cf4dc1cc0fb7b3e6c3b7c211cdc71f3825255a64ccf108"
+    },
+    {
+      "part": "ready-valdris",
+      "name": "ready-valdris.f50a3b60.json",
+      "as": "world",
+      "sealed": false,
+      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
+      "bytes": 37072,
+      "sha256": "f50a3b60c107c21c31f5f2325e777c0a99ae1c01a970f43705fa58d867710e5d"
+    }
+  ]
+}
