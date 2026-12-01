@@ -1,9 +1,9 @@
 {
   "format": 2,
-  "about": "Last Horizon, by Nohbdy. Release 6, build 83c5305c.",
+  "about": "Last Horizon, by Nohbdy. Release 7, build e2c3ab8d.",
   "game": "last-horizon",
-  "release": 6,
-  "build": "83c5305c",
+  "release": 7,
+  "build": "e2c3ab8d",
   "key": "last-horizon/key-1",
   "files": [
     {
@@ -48,14 +48,14 @@
     },
     {
       "part": "game",
-      "name": "game.bd5737af.nhv",
+      "name": "game.98efcad6.nhv",
       "as": "script",
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 3367133,
-      "sha256": "bd5737af780df984dfde12e6a3ce420b6c8fb78afb5ed4e02be1c3b0c6141bcb",
+      "commit": "96338cef63a4bac7394a2c77ab61436fcce105dc",
+      "bytes": 3367304,
+      "sha256": "98efcad6591810c629319fd16e220dd1aeec530670736e8867da9f030ed022c2",
       "plain": {
-        "bytes": 3367085,
-        "sha256": "adaf38a5fcd863a71d27f0f3cde817214991a8c31db5afe76e24afba28329d24"
+        "bytes": 3367256,
+        "sha256": "0b77f2df535fd3045db457a94b9fe84d5a60816c565b8c5f6ee717f79950eaf7"
       }
     },
     {
@@ -285,12 +285,12 @@
     },
     {
       "part": "ready-valdris",
-      "name": "ready-valdris.f50a3b60.json",
+      "name": "ready-valdris.2fd46c37.json",
       "as": "world",
       "sealed": false,
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 37072,
-      "sha256": "f50a3b60c107c21c31f5f2325e777c0a99ae1c01a970f43705fa58d867710e5d"
+      "commit": "96338cef63a4bac7394a2c77ab61436fcce105dc",
+      "bytes": 37088,
+      "sha256": "2fd46c37a4aef26e9117c2c746bbd269604d225840016f5682f6fe9fd63dd60c"
     }
   ]
 }
