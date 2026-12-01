@@ -1,21 +1,21 @@
 {
   "format": 2,
-  "about": "Last Horizon, by Nohbdy. Release 8, build 01a99ed4.",
+  "about": "Last Horizon, by Nohbdy. Release 9, build e3e6dded.",
   "game": "last-horizon",
-  "release": 8,
-  "build": "01a99ed4",
+  "release": 9,
+  "build": "e3e6dded",
   "key": "last-horizon/key-1",
   "files": [
     {
       "part": "style",
-      "name": "style.ef96f89f.nhv",
+      "name": "style.d1d4391d.nhv",
       "as": "style",
-      "commit": "fe47f95cd869644abc3771d08c69976c2902cdc1",
-      "bytes": 235873,
-      "sha256": "ef96f89f0b87ac51e63dd0f11e1b1bb0ac33ce173eb5c1f07ca1313597a998a7",
+      "commit": "044ae8645bc31833ff57118c3b6fce3e6fc004f0",
+      "bytes": 236313,
+      "sha256": "d1d4391dbfd73b6851d5cf81e1a9ad4cf5ac4e6f01ac8af22f29ad730a92f99b",
       "plain": {
-        "bytes": 235832,
-        "sha256": "fd9668b34fc93d0929cb98b3ee0cb67cf2029ba0b228a29d3553ac4e249a0e15"
+        "bytes": 236272,
+        "sha256": "a6c344a34f1ad4082a1bfba4241c29193d274f4d84a0e27b238e59f45d22b71c"
       }
     },
     {
@@ -48,14 +48,14 @@
     },
     {
       "part": "game",
-      "name": "game.8c09d0ba.nhv",
+      "name": "game.e3074542.nhv",
       "as": "script",
-      "commit": "bdd35a207a89bfa6d1f6afced1b615d114bee9cb",
-      "bytes": 3369394,
-      "sha256": "8c09d0ba2570d7d5d06a130b945eea4b704e2d59cd442c359645b17e034206ed",
+      "commit": "044ae8645bc31833ff57118c3b6fce3e6fc004f0",
+      "bytes": 3409969,
+      "sha256": "e30745423f54c455a3a9bb5ba71195578a7dae01375cd56340d751c038b003f9",
       "plain": {
-        "bytes": 3369346,
-        "sha256": "1e69996035c173edc5a3c2b9daaae5b1b7ae7fcccb5bbe0f429b9a2e96fbfd08"
+        "bytes": 3409921,
+        "sha256": "ef669a14bc0b1bfd29cefae2db51fd4962e449f90e6570d1fda711cae051492d"
       }
     },
     {
