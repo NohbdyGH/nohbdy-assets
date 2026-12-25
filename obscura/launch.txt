@@ -1,4 +1,4 @@
-<!doctype html><html data-init="no-js"><head><base href="https://cdn.jsdelivr.net/gh/NohbdyGH/nohbdy-assets@obscura-086i-test3/obscura/"><meta charset="utf-8">
+<!doctype html><html data-init="no-js"><head><base href="https://cdn.jsdelivr.net/gh/NohbdyGH/nohbdy-assets@obscura-086i-test4/obscura/"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdn.jsdelivr.net; connect-src 'none'">
 <title>Obscura</title></head><body>

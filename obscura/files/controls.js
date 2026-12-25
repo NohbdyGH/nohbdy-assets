@@ -729,6 +729,7 @@
         if (k !== v.location && !s.ob_obscura_travel(k)) status.textContent = "That entrance is closed.";
       };
       const status = el("p");
+      status.style.cssText = "height:1.6em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis";
       function places() {
         const q = input.value.trim().toLowerCase();
         list.replaceChildren();
@@ -772,6 +773,7 @@
           pin.title = geo.places[k].name;
           pin.setAttribute("aria-label", pin.title);
           pin.dataset.pin = k;
+          pin.style.cssText = "position:absolute!important;display:grid!important;place-items:center;width:4.5%!important;min-width:18px!important;max-width:32px!important;min-height:0!important;aspect-ratio:1;padding:0!important;margin:0!important;transform:translate(-50%,-50%)!important;transition:none!important;border-radius:50%!important;z-index:2;font:600 13px system-ui!important";
           pin.style.left = n.markercoords[0] / 6 + "%";
           pin.style.top = n.markercoords[1] / 3 + "%";
           pin.onfocus = pin.onpointerenter = () => status.textContent = pin.title;
