@@ -1,0 +1,59 @@
+:is(.ob-modification,.ob-lineage fieldset,.studio .prop){
+	min-width:0;
+	background:#20191e;
+	border-radius:5px;
+	text-align:center;
+	
+	padding:1%;
+	margin:0;
+	width:auto;
+	-webkit-user-select: none;
+}
+:is(.ob-editor-nav,.ob-steps,.ob-part-choices,.ob-part-tabs,.ob-part-footer,.ob-local-actions,.ob-atlas-tabs,.ob-destinations,.ob-inv-kinds,.ob-fight-actions,.ob-intim-panel,.studio .picks,.studio .measure,.studio .steps,.forgeBar,.ob-phone-row) :is(button:not(.ob-tone),a){
+	display:inline-block;
+	background-color: #333333;
+	position:relative;
+	border-radius: 5px;
+	width:auto;
+	border:solid 2px #472e39;
+	margin: 2px 0 0 0;
+	-webkit-box-sizing: border-box;
+	cursor:pointer;
+	
+	background: -webkit-gradient(
+		linear, left top, left bottom,
+		from(#593f49),
+		color-stop(0.50, #472e39),
+		color-stop(0.92, #35232c),
+		to(#271820));
+	text-shadow:
+		1px 1px 2px rgba(000,000,000,0.7),
+		0px 1px 0px rgba(000,000,000,0.4);
+}
+:is(.ob-editor-nav,.ob-steps,.ob-part-choices,.ob-part-tabs,.ob-part-footer,.ob-local-actions,.ob-atlas-tabs,.ob-destinations,.ob-inv-kinds,.ob-fight-actions,.ob-intim-panel,.studio .picks,.studio .measure,.studio .steps,.forgeBar,.ob-phone-row) :is(button:not(.ob-tone),a):hover{
+	background: #8a3b50;
+}
+:is(.ob-editor-nav,.ob-steps,.ob-part-choices,.ob-part-tabs,.ob-part-footer,.ob-local-actions,.ob-atlas-tabs,.ob-destinations,.ob-inv-kinds,.ob-fight-actions,.ob-intim-panel,.studio .picks,.studio .measure,.studio .steps,.forgeBar,.ob-phone-row) button[aria-pressed=true]:not(.ob-tone){
+	background: #472e39;
+	border:solid 2px #8a3b50;
+}
+.ob-editor-nav{display:flex;gap:6px;flex-wrap:wrap;margin:1rem 0}
+body #story #passages .ob-editor-nav :is(button,a){flex:1 1 112px;padding:.65rem .5rem!important;font:600 15px system-ui!important;text-align:center;text-decoration:none;color:#fff0dc!important}
+body #story #passages .ob-editor-nav button[aria-pressed=true]{border-color:#ed9288;background:#76263e}
+.ob-editor-page[hidden]{display:none!important}
+.ob-editor-page:not([hidden]),.ob-lineage .ob-parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:.75rem;align-items:start}
+.ob-editor-page>ul,.ob-editor-page>.ob-modification:has(.ob-palette),.ob-lineage fieldset:has(.ob-tone){grid-column:1/-1}
+.ob-editor-page .ob-modification{padding:14px}
+.ob-modification h3{font:600 1rem system-ui;color:#f4d7cb;margin:0 0 .6rem}
+body #story #passages:has(.ob-editor){max-width:1020px!important;padding:clamp(12px,3vw,32px)!important}
+body #story .passage:has(.ob-editor):before{display:none}
+body #story .passage:has(.ob-editor)>h1{font:500 clamp(26px,4vw,38px) Georgia,serif;margin:0}
+body #story .ob-editor .ob-palette{gap:2px;justify-content:center}
+body #story .ob-editor .ob-palette button{flex:1 1 22px;min-width:22px;max-width:80px}
+.ob-editor .ob-steps button[data-amount^="-"]{color:#ffa8a7!important}
+.ob-editor .ob-steps button:not([data-amount^="-"]){color:#a7e8bb!important}
+.ob-editor .ob-steps output{color:#ffe09d;font-weight:bold}
+.ob-lineage .ob-parts fieldset{padding:.65rem}
+.ob-lineage .ob-part-choices{justify-content:center}
+.ob-lineage .ob-part-choices button:not(.ob-tone){flex:1 1 auto}
+.ob-lineage .ob-part-choices button[aria-pressed=true]:not(.ob-tone){background:#793449;border-color:#e38a91}
