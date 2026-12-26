@@ -133,3 +133,63 @@ body .ob-atlas .ob-map-view button[data-pin][aria-current]{z-index:1;background:
 .ob-lineage .ob-part-choices button.ob-tone{color:#fff0e3!important;font-size:13px;flex:1 0 70px;min-width:62px;max-width:120px;background:linear-gradient(var(--tone) 0 12px,#20161e 12px)!important;padding:16px 4px 5px!important}
 .ob-lineage .ob-part-choices button.ob-choice{color:#f3c49b}
 .ob-lineage .ob-part-choices button.ob-choice[aria-pressed=true]{color:#fff4c9}
+
+/* Shared reading surface for setup, passages and the action rail. */
+html body{background:#302e33}
+html body #ui-bar{background:#201e20!important;border-color:#444044}
+html body #story #passages:not(:has([data-studio])){background:#121213!important;border:0!important;border-radius:9px;box-shadow:none;color:#e6e3e4!important;font:var(--ob-size,18px)/var(--ob-leading,1.6) Calibri,Carlito,Arial,sans-serif!important;padding:clamp(16px,2.2vw,30px)}
+html body #story #passages .passage:not([data-studio]) a.link-internal{color:#9bbfff!important;text-decoration:none}
+html body #story #passages .passage:not([data-studio]) a.link-internal:hover{color:white!important;text-decoration:underline}
+html body #story #passages .passage:not([data-studio]) button:not([data-pin],.ob-palette button),html body #ui-bar #story-caption button,html body #ui-dialog-body button{
+ background:linear-gradient(#464448,#353336 55%,#29282b)!important;color:#efeeee!important;border:1px solid #565257!important;border-radius:4px!important;
+ font:16px/1.2 Calibri,Carlito,Arial,sans-serif!important;text-shadow:0 1px #111;min-height:36px;padding:7px 10px;letter-spacing:0
+}
+html body #story #passages .passage:not([data-studio]) button:not([data-pin]):is(:hover,:focus-visible,[aria-pressed=true]),html body #ui-dialog-body button:hover{border-color:#eca093!important;color:#ffb5a6!important;background:#463135!important}
+html body #story #passages .ob-local-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:0 0 16px}
+html body #story #passages .ob-hub-picture{float:right;margin:0 0 12px 18px;width:min(40%,210px)}
+.ob-hub-picture img{max-width:100%;height:auto}
+html body #story #passages .ob-hub-place{font:600 24px/1.2 Calibri,Arial,sans-serif;color:#ffb295;margin:15px 0 6px}
+html body #story #passages .ob-hub-clock{clear:both}
+html body #story :is(.ob-hub-do,.ob-hub-actions,.ob-hub-exits) a{display:inline-block;padding:6px 10px;border-bottom:1px solid #565359;background:#242327;margin:3px;border-radius:3px}
+html body:has([data-identity]) #story{max-width:1120px;margin:auto;padding:3vh 3vw}
+html body #story #passages:has([data-identity]){max-width:100%!important;background:#1e1e20!important}
+html body #story .passage[data-identity]:before{height:78px;margin:0 auto 18px}
+.ob-identity{display:grid;grid-template-columns:minmax(240px,38%) minmax(0,1fr);gap:16px}
+.ob-identity section,.ob-identity footer{background:#171718;padding:18px;min-width:0;border-radius:5px}
+.ob-identity footer{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+html body #story #passages .ob-identity :is(input[type=text],select){display:block;box-sizing:border-box;width:100%;min-width:0;background:#28272a;border:1px solid #615a60;color:#fff;font:17px Arial;padding:10px;border-radius:3px}
+.ob-identity .chargen-pcname-container{margin-bottom:20px}
+.ob-identity .chargen-pcname-container button{width:100%}
+html body #story #passages .ob-identity label:has(input[type=radio]){display:inline-flex;align-items:center;gap:6px;cursor:pointer;border:1px solid #444;background:#29282b;color:#e2dadd;border-radius:4px;margin:3px 0;font:16px/1.35 Calibri,Arial,sans-serif;padding:8px 12px}
+html body #story #passages .ob-identity label:has(input:checked){border-color:#d8907d;color:#ffca9c;background:#3f2a2f}
+html body #story #passages .ob-identity footer>button.link-internal{background:linear-gradient(#693142,#482131)!important;color:#ffdbc1!important}
+@media(max-width:740px){
+ .ob-identity{grid-template-columns:1fr;gap:10px}
+ .ob-identity section,.ob-identity footer{padding:12px}
+ html body #story #passages .ob-local-actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html body:has(.ob-hub-place) #story{margin:0;padding:48px 8px 12px}
+ html body #story #passages .ob-hub-picture{width:36%;margin-left:8px}
+}
+html body #story #passages .ob-identity #presets>br:has(+label),html body #story #passages .ob-identity #presets label+br{display:none}
+html body #story #passages .ob-identity #presets label{margin:4px;vertical-align:middle}
+html body #story #passages .ob-identity #presets label:first-of-type{clear:left}
+html body #story #passages .ob-identity #presets :is(a,span):has(+br){display:inline-block}
+html body #story #passages .ob-identity #presets label input{margin:0 4px}
+html body #story #passages .ob-identity #presets label input:checked{accent-color:#e36566}
+html body #story #passages .ob-identity #presets{line-height:1.42}
+html body #story #passages .ob-identity section:first-child{align-self:start}
+html body #story #passages .ob-identity section:first-child label{font-weight:600;font-size:17px}
+html body #story #passages .ob-identity #presets label:has(input){font-size:16px}
+html body #story #passages .ob-identity .chargen-pcname-container button{min-height:40px}
+html body #story #passages .ob-identity footer{font-size:16px}
+html body #story #passages .ob-identity footer>button{margin-left:auto}
+html body #story #passages .ob-identity label+label{margin-left:4px}
+html body #story #passages .ob-identity #presets label+br+a{display:block}
+html.ob-flat body #story #passages:not(:has([data-studio])){background:#161618!important}
+html.ob-contrast body #story #passages:not(:has([data-studio])){background:#080808!important;color:white!important}
+html.ob-plain body #story #passages:not(:has([data-studio])){font-family:system-ui,sans-serif!important}
+html body #ui-dialog-titlebar,html body #ui-dialog-body{background:#1e1e20!important;color:#ddd!important;border-color:#555!important;font:17px/1.5 Calibri,Carlito,Arial,sans-serif}
+html body #ui-dialog-titlebar{background:#29282b!important;border-bottom:1px solid #555}
+html body #ui-dialog-body a{color:#a9c9ff}
+html body #ui-dialog-body :is(input[type=text],textarea,select){border:1px solid #59575a;background:#161618;color:#efeef0;padding:7px}
+@media(prefers-reduced-motion:no-preference){html:not(.ob-still) .ob-editor-page:not([hidden]),html:not(.ob-still) section.ob-lineage{animation:ob-arrive .17s ease-out}}

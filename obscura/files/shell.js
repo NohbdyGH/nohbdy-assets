@@ -2954,7 +2954,7 @@ function play(){
  const scene=root.querySelector('.scene')
  scene.style.setProperty('--east',p.x+'%')
  scene.style.setProperty('--south',Math.max(0,Math.min(100,(p.y-8)/.84))+'%')
- enhancePlay();lifeExtras();freeForm();roomBar()
+ enhancePlay();lifeExtras();freeForm();gardenBar();roomBar()
 }
 
 document.addEventListener('pointermove',e=>{
@@ -3640,6 +3640,15 @@ function multiplayer(){
  }catch{modal('Multiplayer','Shared worlds require the hosted server.')}
 }
 function receive(d){
+ const edit=box.querySelector('#placeEdit')
+ if(d.accepted==='change'){if(edit){edit.querySelector('button').disabled=false;edit.querySelector('output').textContent='Saved';edit.dataset.rev=shared.world.places[life.at].version||0}return}
+ if(d.error&&shared){
+   const notice=box.querySelector('#roomNotice')
+   if(edit){edit.querySelector('button').disabled=false;edit.dataset.rev=shared.world.places[life.at].version||0}
+   if(notice)notice.textContent=d.error
+   else modal('Shared world',esc(d.error))
+   return
+ }
  if(d.error)return modal('Multiplayer',esc(d.error)+btn('Back to worlds','multiplayer()'))
  if(d.list){
  modal('Multiplayer','<h3>Public worlds</h3>'+(d.list.map((r,i)=>btn(esc(r.name)+' · '+r.count+'/30','inspectRoom('+i+')')).join('')||'<p>No public worlds are open.</p>')+'<label>Invitation code<input id="invite" maxlength="24"></label>'+btn('Join by code','inspectRoom()')+'<hr><label>Host a world<select id="worldPick">'+db.worlds.map((w,i)=>'<option value="'+i+'">'+esc(w.name)+'</option>').join('')+'</select></label>'+btn('Host public','arrive(true)')+btn('Host invite only','arrive(false)'))
@@ -3652,13 +3661,18 @@ function receive(d){
  life={world:d.world,...arrival,at:0,time:d.time,look:'Human',money:60,energy:80,food:65,bag:0,coat:'Denim',log:[d.log.at(-1)],chats:{},drafts:{}}
  db.last=db.lives.push(life)-1;temporary=false;shared=d;play()
  }else{
- shared=d;life.world=d.world;advance(life,Math.max(0,d.time-life.time));initLife(life)
+ const previous=shared.world.places[life.at],current=d.world.places[life.at]
+ shared=d;life.world=d.world
+ if(previous.description!==current.description||previous.garden?.work!==current.garden?.work)addNote(life,d.log.at(-1))
+ advance(life,Math.max(0,d.time-life.time));initLife(life)
+ save()
+ if(!root.querySelector('.read'))return
  root.querySelector('.read > p').textContent=d.world.places[life.at].description
  root.querySelector('.mobile b').textContent=clock()
  root.querySelector('aside .split+small').textContent=clock()+' · '+life.look
  save()
  }
- roomBar()
+ gardenBar();roomBar()
 }
 function arrive(visible,d){
  const w=d?.preview||db.worlds[box.querySelector('#worldPick').value],place=w.places[0]
@@ -3678,16 +3692,53 @@ function roomBar(){
  area.querySelector('#roomBar').innerHTML=btn('Players · '+shared.players.length+'/30','roomPanel()')+btn('Personal event','personalEvent()')+'<p id="latest"></p>'
  area.querySelector('#latest').textContent=shared.log.at(-1)
  if(box.open&&box.querySelector('#feed')){
+ box.querySelector('#currentPlace').textContent=life.world.places[life.at].description
  box.querySelector('#roster').textContent=shared.players.map(p=>p.name+' at '+shared.world.places[p.at].name).join(' · ')
  const feed=box.querySelector('#feed');feed.textContent=shared.log.join('\n');feed.scrollTop=feed.scrollHeight
  }
 }
+function gardenBar(){
+ const area=root.querySelector('.read'),garden=life.world.places[life.at].garden
+ if(!area||(!garden&&!shared))return
+ let row=area.querySelector('#garden')
+ if(!row){row=document.createElement('section');row.id='garden';area.querySelector(':scope > p').after(row)}
+ const work=garden?.work||0
+ const next=['Clear the ground','Build the beds','Plant vegetables','Install irrigation']
+ const waiting=garden?.last===life.name
+ const remaining=Math.max(0,(garden?.ready||0)-life.time)
+ row.innerHTML='<strong>Community garden</strong><progress max="4" value="'+work+'"></progress><small></small>'
+ const status=row.querySelector('small')
+ if(work<4){
+   status.textContent=work+' of 4 shifts complete. '+(!shared?'Work continues in multiplayer.':waiting?'Another player takes the next shift.':'Each shift advances the world by 30 minutes.')
+   if(shared&&!waiting)row.insertAdjacentHTML('beforeend',btn(next[work],'workGarden()'))
+ }else{
+   status.textContent='Grown by '+garden.crew.join(' and ')+'. '+(remaining?'First harvest in '+Math.ceil(remaining/60)+' hours.':'One meal per person each day.')
+   if(!remaining&&life.sim.flags['harvest'+life.at]!==life.sim.gameday)row.insertAdjacentHTML('beforeend',btn('Pick a meal · 10 min','pickMeal()'))
+ }
+}
+function workGarden(){if(shared)transmit({op:'garden',at:life.at})}
+function pickMeal(){
+ const g=life.world.places[life.at].garden,k='harvest'+life.at
+ if(g?.work!==4||g.ready>life.time||life.sim.flags[k]===life.sim.gameday)return
+ life.sim.flags[k]=life.sim.gameday;life.food=capStat(life.food+28)
+ tick(10,'You picked tomatoes and cucumbers from the community garden and made lunch.')
+}
 function roomPanel(){
- modal('Shared world','<small>Invite · '+shared.code+'</small><p id="roster"></p><div id="feed" role="log" style="max-height:28vh;overflow:auto;white-space:pre-wrap"></div><form><label>Share with everyone<input name="line" required maxlength="300"></label><button value="say">Send message</button><button value="change">Replace place description</button></form>'+btn('Leave world','enterHub()'))
+ const place=shared.world.places[life.at]
+ modal('Shared world','<small>Invite · '+shared.code+'</small><p id="roster"></p><div id="feed" role="log" style="max-height:25vh;overflow:auto;white-space:pre-wrap"></div><form id="roomSay"><label>Share with everyone<input name="line" required maxlength="300"></label><button>Send message</button></form><details><summary>Edit '+esc(place.name)+'</summary><p id="currentPlace"></p><form id="placeEdit"><textarea aria-label="New description" required maxlength="300"></textarea><button>Save description</button><output></output></form></details><p id="roomNotice" role="status"></p>'+btn('Leave world','enterHub()'))
  roomBar()
- const f=box.querySelector('form')
- f.oninput=()=>{if(!f.dataset.rev)f.dataset.rev=shared.rev}
- f.onsubmit=e=>{e.preventDefault();transmit({op:e.submitter.value,text:f.elements.line.value,rev:Number(f.dataset.rev)});f.reset();delete f.dataset.rev}
+ const f=box.querySelector('#roomSay'),edit=box.querySelector('#placeEdit')
+ f.onsubmit=e=>{e.preventDefault();const text=f.elements.line.value.trim();if(text){transmit({op:'say',text});f.reset()}}
+ edit.dataset.rev=place.version||0
+ edit.querySelector('textarea').value=place.description
+ edit.onsubmit=e=>{
+   e.preventDefault()
+   const text=edit.querySelector('textarea').value.trim()
+   if(!text)return
+   edit.querySelector('button').disabled=true
+   box.querySelector('#roomNotice').textContent=edit.querySelector('output').textContent=''
+   transmit({op:'change',at:life.at,text,rev:Number(edit.dataset.rev)})
+ }
 }
 function personalEvent(){
  const a=life,s=a.sim
@@ -3720,7 +3771,7 @@ const defaults=()=>Object.fromEntries(Object.entries(specs).map(([k,v])=>[k,v.in
 const activeField=(k,v)=>!((['Penis length','Penis girth','Foreskin'].includes(k)&&v.Penis!=='Present')||(k==='Testicle size'&&v.Testicles!=='Present')||(['Vaginal depth','Clitoris length','Labia'].includes(k)&&v.Vagina!=='Present')||(k==='Breast shape'&&v['Breast size']==='Flat'))
 const displayValue=(k,v)=>esc(v)+(specs[k]?.unit?' '+specs[k].unit:'')
 function optionButtons(k,options,value){
- return '<div class="picks">'+options.map(o=>'<button type="button" data-pick="'+esc(k)+'" data-opt="'+esc(o)+'" aria-pressed="'+(o===value)+'">'+(palettes[o]?'<i style="background:'+palettes[o]+'"></i>':'')+esc(o)+'</button>').join('')+'</div>'
+ return '<div class="picks">'+options.map((o,i)=>'<button type="button" style="--choice:'+ (palettes[o]?'color-mix(in srgb,'+palettes[o]+' 50%,white)':['#91cefa','#93e3c1','#f3db93','#ffbb79','#ffa3ae','#d1abfa'][i%6])+'" data-pick="'+esc(k)+'" data-opt="'+esc(o)+'" aria-pressed="'+(o===value)+'">'+(palettes[o]?'<i style="background:'+palettes[o]+'"></i>':'')+esc(o)+'</button>').join('')+'</div>'
 }
 function propertyRow(k,v){
  const s=specs[k]
@@ -3741,6 +3792,7 @@ function studio(edit=false){
  if(edit)modal('Edit character',scaffold)
  else{backdrop(w);directory('Create character',scaffold)}
  const panel=(edit?box:root).querySelector('.studio'),form=panel.querySelector('form'),card=panel.querySelector('.passport')
+ card.append(panel.querySelector('.steps'))
  const input=card.querySelector('input')
  input.onchange=async()=>{if(!input.files[0])return
  try{picture=await thumbnail(input.files[0],360,440);preview()}catch{input.parentNode.firstChild.nodeValue='Invalid image. Try again'}}
@@ -3755,6 +3807,7 @@ function studio(edit=false){
  function render(){
  preview()
  const key=tabs[page]
+ form.dataset.chapter=key
  panel.querySelector('.steps').innerHTML=tabs.map((k,i)=>'<button type="button" data-tab="'+i+'" aria-pressed="'+(i===page)+'">'+k+'</button>').join('')
  const identity='<div class="pair"><label>Name<input name="who" autocomplete="off" value="'+esc(name)+'" maxlength="40" required></label><label>Age<input name="age" type="number" min="18" max="120" value="'+age+'" required></label></div>'
  const review='<h3>'+esc(w.name)+'</h3><p>'+esc(w.story)+'</p><fieldset class="prop"><legend>Starting place</legend>'+optionButtons('Place',w.places.map(p=>p.name),w.places[place].name)+'</fieldset><p>'+esc(w.places[place].description)+'</p>'

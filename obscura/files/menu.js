@@ -54,7 +54,7 @@ function hubInfo(){modal('Nohbdy Hub','<p>The Hub is online. You can open it in 
 function syncReader(){
   const page=parent.document.documentElement;
   for(const [name,v] of Object.entries({size:(db.size||19)+'px',measure:(db.measure||69)+'ch',leading:(db.spacing||165)/100,font:db.plain?'system-ui,sans-serif':'Georgia,serif'}))page.style.setProperty('--ob-'+name,v);
-  for(const k of ['contrast','dense','flat','still','dimLights','hideArt'])page.classList.toggle('ob-'+k,!!db[k]);
+  for(const k of ['plain','contrast','dense','flat','still','dimLights','hideArt'])page.classList.toggle('ob-'+k,!!db[k]);
 }
 const originalPrefs=applyPrefs;
 applyPrefs=function(){originalPrefs();syncReader()};

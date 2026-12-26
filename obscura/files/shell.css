@@ -108,3 +108,57 @@ html body dialog:not(.handset) label{display:grid;gap:6px;margin:14px 0}
  #opening .splash:before{display:none}
  #opening .splash .dock{bottom:2%;gap:4px}
 }
+#garden{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:14px 0;border-block:1px solid #71414b;margin:16px 0}
+#garden small,#garden button{grid-column:1/-1}
+#garden progress{accent-color:#b5c793;width:min(22vw,110px);height:8px}
+#placeEdit textarea{width:100%;min-height:100px}
+#roomNotice{color:#ffbc9e}
+/* Interior pages use the same controls as the campaign sheet. */
+html body :is(.workspace .paper,.stage.creator>section,.stage.creator>article,dialog:not(.handset),.layout .story){
+ background:#1e1e20;border:1px solid #3d393e;border-radius:5px;color:#e9e5e4;
+ font:17px/1.46 Calibri,Carlito,Arial,sans-serif;box-shadow:0 8px 25px #08050855
+}
+html body :is(.workspace,.creator,dialog:not(.handset)) :is(h1,h2,h3),html body .workspace .paper>h1{font-family:Calibri,Carlito,Arial,sans-serif;font-style:normal;letter-spacing:0;color:#f2e6d9;font-weight:600}
+html body .workspace .paper>h1{font-size:27px;border-bottom:1px solid #49464d;margin-bottom:16px;padding-bottom:12px}
+html body :is(.workspace,.creator,dialog:not(.handset),.layout) button:not(.tile,.pin,.avatar,.lifeCard,.quiet,.phoneApp,.apps button,.dockbar button),html body .forgeBar nav button{
+ background:linear-gradient(#515053,#424144 50%,#333236 92%,#252426);border:1px solid #535156;border-radius:4px;box-shadow:none;text-shadow:0 1px 1px #111;
+ font:16px/1.22 Calibri,Carlito,Arial,sans-serif;min-height:37px;color:var(--choice,#eee)
+}
+html body :is(.workspace,.creator,dialog:not(.handset),.layout) button:not(.tile,.pin,.avatar,.lifeCard,.quiet):is(:hover,:focus-visible,[aria-pressed=true]){
+ background:#514d52;border-color:#c7c0bc;color:var(--choice,#ffccaf)
+}
+html body :is(.workspace,.creator,dialog:not(.handset)) :is(input:not([type=range],[type=checkbox],[type=file]),textarea,select){background:#151516;border:1px solid #575357;min-width:0}
+html body :is(.workspace,.creator) :is(.prop,.passport,#prefBody,.studio fieldset,.previewText){background:#171718;border:none;border-radius:5px;padding:14px}
+html body .prefs nav button[aria-pressed=true],html body .forgeBar nav button[aria-pressed=true]{box-shadow:inset 3px 0 #ea7774;color:#ffc6b8}
+html body .prefs #prefBody{padding:12px 18px}
+html body .prefs label{font:16px/1.35 Calibri,Carlito,Arial,sans-serif}
+html body .studio .passport .steps{display:grid;grid-template-columns:1fr;gap:5px;margin-top:12px}
+html body .studio .passport{align-self:start}
+html body .studio .passport .steps button{justify-content:center;text-align:center;padding:6px}
+html body .studio #design{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,265px),1fr));gap:12px;align-items:start}
+html body .studio #design>:not(.prop),html body .studio #design .prop:has(.measure,[data-pick="Skin tone"],[data-pick="Hair color"]){grid-column:1/-1}
+html body .studio #design fieldset.prop{box-sizing:border-box;margin:0;min-width:0;width:100%;text-align:center;background:#171718;border:none;padding:12px}
+html body .studio #design .prop legend{float:left;width:100%;color:#eee;font:600 17px Calibri,Arial,sans-serif}
+html body .studio #design .prop :is(.measure,.picks){clear:both;justify-content:center;gap:6px}
+html body .studio #design .prop button[data-pick]{padding:6px 9px;min-height:32px;flex:1 1 96px;max-width:190px;justify-content:center}
+html body .studio #design .prop button[data-step]{color:#a4e8ad}
+html body .studio #design .prop button[data-step^="-"]{color:#ff9b93}
+html body .workspace .posters:has(.tile:only-child){display:block}
+html body .workspace .posters .tile:only-child{display:grid;grid-template-columns:min(30%,160px) 1fr;grid-template-rows:1fr 1fr;align-items:end;column-gap:20px;width:100%;background:#171718;padding:12px}
+html body .workspace .tile:only-child .jacket{grid-row:1/3;width:100%}
+html body .workspace .tile:only-child strong{font:600 22px Calibri,Arial,sans-serif;color:#f8d1a7;white-space:normal}
+html body .workspace .tile:only-child small{align-self:start;white-space:normal}
+@media(max-width:720px){
+ html body .studio .passport .steps{grid-template-columns:repeat(3,minmax(0,1fr));grid-column:1/-1}
+ html body .workspace .paper{padding:14px}
+ html body .workspace .tile:only-child strong{font-size:18px}
+ html body .prefs #prefBody{padding:10px}
+}
+html body .mainMenu .menuList nav button{position:relative;color:#ffeadd;font-family:Georgia,serif;text-shadow:0 1px 2px #000}
+html body .mainMenu .menuList nav button:disabled{color:#cab1af;opacity:.55}
+html body .mainMenu .menuList nav button:enabled:is(:focus-visible,:hover){color:#ffa19a;background:none}
+html body .mainMenu .menuList nav button:enabled:is(:focus-visible,:hover):before{transform:scaleX(1);background:linear-gradient(90deg,transparent,#ec3c53 25%,#ff9c99 50%,#ec3c53 75%,transparent)}
+html body .mainMenu .menuList .utilities button{border-radius:0;background:transparent;box-shadow:none}
+html body .mainMenu .menuList .utilities button:is(:focus-visible,:hover){color:#ffa19a}
+html body #opening .splash .dock button{background:linear-gradient(#2a1018cc,#0d080bc9);box-shadow:0 2px 15px #0a0207aa;border:1px solid #e5ae98;border-radius:0;font:500 17px Georgia,serif;letter-spacing:.24em}
+html body #opening .splash .dock button:is(:focus-visible,:hover){background:linear-gradient(#733042dd,#3e0d20dd);border-color:#ffd2af;box-shadow:0 0 26px #ea2b495e}

@@ -101,3 +101,65 @@ html body #story #passages .ob-editor-nav button,html body #story #passages .ob-
 html body #story #passages .ob-editor-nav button:is(:hover,[aria-pressed=true]),html body #story #passages .ob-steps button:hover{background:linear-gradient(#79374c,#512132)!important;border-color:#d18b90!important}
 html body #story #passages .ob-editor-page ul.charcustomize-sliders-container>li{background:#27242a!important;border:1px solid #51464f!important;border-radius:4px}
 html body #story #passages .ob-editor-page .ob-modification select{font:16px system-ui!important;color:#ffe1bd!important;max-width:100%;background:#1c171c!important;border:1px solid #795562!important;border-radius:3px!important;padding:9px!important}
+
+/* Creation occupies its own viewport. Keep native passages and save bindings. */
+html body:has([data-studio]) #story{margin:0!important;padding:0!important;background:#1e1e20!important;min-height:100dvh}
+html body #story #passages:has([data-studio]){box-sizing:border-box;width:100%!important;max-width:1280px!important;padding:0!important;margin:0 auto!important;border:0!important;background:#1e1e20!important;box-shadow:none!important}
+html body #story #passages [data-studio]{display:grid;grid-template-columns:clamp(208px,23vw,280px) minmax(0,1fr);align-items:start;gap:0;max-width:none!important;padding:0!important;margin:0!important;font:18px/1.33 Calibri,Carlito,Arial,sans-serif;color:#ddd}
+[data-studio] .ob-sheet{position:sticky;top:0;box-sizing:border-box;padding:16px 12px;background:#181719;min-height:100dvh;max-height:100dvh;overflow:auto;border-right:1px solid #39373b;display:flex;flex-direction:column;gap:12px}
+[data-studio] .ob-sheet h1{font:600 21px/1.2 Calibri,Arial,sans-serif!important;color:#f0d4b5!important;text-align:center;margin:0;border:0}
+[data-studio] .ob-sheet .ob-mirror{display:block;text-align:center;background:transparent;border:none;padding:0}
+[data-studio] .ob-sheet .ob-headshot{max-width:135px;margin:auto}
+[data-studio] .ob-sheet .ob-look-copy{font:15px/1.4 Calibri,Arial,sans-serif;color:#ccc}
+[data-studio] .ob-sheet .ob-look-copy p{margin:.3em 0}
+[data-studio] .ob-editor{min-width:0;padding:1.5vw;box-sizing:border-box}
+html body #story #passages [data-studio] .ob-sheet .ob-editor-nav{display:grid;grid-template-columns:1fr;gap:5px;margin:0;border:none;padding:0}
+html body #story #passages [data-studio] .ob-sheet footer.ob-editor-nav{margin-top:auto;padding-top:14px}
+html body #story #passages [data-studio] .ob-sheet .ob-editor-nav :is(button,a){box-sizing:border-box;display:block!important;width:100%;min-height:37px;font:16px/1.25 Calibri,Arial,sans-serif!important;border-radius:3px!important;background:linear-gradient(#414043,#302f31 50%,#252426)!important;border:1px solid #515053!important;text-align:center;color:#eee!important;padding:8px!important}
+html body #story #passages [data-studio] .ob-sheet .ob-editor-nav :is(button[aria-pressed=true],a:first-child),html body #story #passages [data-studio].editing-look .ob-sheet button.ob-lineage-open{color:#ffaca7!important;box-shadow:inset 3px 0 #e95660;border-color:#8c565a!important}
+html body #story #passages [data-studio] .ob-editor-page{grid-template-columns:1fr;gap:14px}
+html body #story #passages [data-studio] :is(.ob-modification,.ob-editor-page ul.charcustomize-sliders-container>li,.ob-body-result,.ob-parts fieldset){box-sizing:border-box;border:none!important;background:#19191a!important;border-radius:5px;padding:12px!important;margin:0!important;text-align:center}
+html body #story #passages [data-studio] .ob-editor-page ul.charcustomize-sliders-container{margin:0!important;align-items:stretch}
+html body #story #passages [data-studio] :is(.ob-modification h3,li label,.ob-body-result span){font:700 17px/1.3 Calibri,Arial,sans-serif!important;color:#e6e5e7!important;text-align:center!important;margin:0 auto 8px}
+[data-studio] .ob-body-result strong{display:block;font-size:19px;color:#92e3ba;text-transform:capitalize}
+[data-studio] .ob-trait-bank{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin:4px auto 8px}
+html body #story #passages [data-studio] :is(.ob-trait-bank button,.ob-lineage .ob-choice,.ob-steps button){display:inline-block;min-width:0;min-height:32px;margin:0;flex:0 1 110px;background:linear-gradient(#555,#444 50%,#333 92%,#222)!important;color:var(--label,var(--accent,#eee))!important;border:1px solid #333!important;border-radius:5px!important;padding:5px 4px!important;font:16px/1.1 Calibri,Carlito,Arial,sans-serif!important;text-shadow:1px 1px 2px #000}
+html body #story #passages [data-studio] :is(.ob-trait-bank button,.ob-lineage .ob-choice,.ob-steps button):is([aria-pressed=true],:hover,:focus-visible){background:#515153!important;border-color:#bbb!important;box-shadow:0 0 0 1px #111}
+html body #story #passages [data-studio] .ob-steps button{padding:3px 0!important;font-size:13px!important}
+html body #story #passages [data-studio] .ob-stature .ob-steps{grid-template-columns:repeat(3,1fr) 4fr repeat(3,1fr)}
+html body #story #passages [data-studio] .ob-stature output{font-size:16px;color:#ffe299;text-transform:capitalize}
+[data-studio] .ob-editor-page summary{font:14px/1.6 Calibri,Arial,sans-serif;color:#a6bfde;cursor:pointer}
+html body #story #passages [data-studio] .ob-palette{display:flex!important;gap:3px;flex-wrap:nowrap;margin:8px auto}
+html body #story #passages [data-studio] .ob-editor-page .ob-palette button{min-width:0!important;flex:1;min-height:35px!important;background:var(--swatch)!important;border:1px solid #111!important;font-size:0!important;padding:0!important;border-radius:3px!important}
+html body #story #passages [data-studio] .ob-palette button[aria-pressed=true]{outline:2px solid #fff;outline-offset:-3px;box-shadow:inset 0 0 0 4px #18181a}
+[data-studio] .ob-palette+output{font:600 16px Calibri,Arial,sans-serif;color:#f1d2a8}
+[data-studio].editing-look .ob-editor-page{display:none!important}
+html body #story #passages [data-studio] section.ob-lineage{position:static;background:none;color:#ddd;display:block;width:auto;max-height:none;padding:0;border:0;overflow:visible}
+[data-studio] .ob-lineage .ob-part-tabs{background:#1e1e20;top:0}
+[data-studio] .ob-lineage .ob-part-footer{bottom:0;background:#1e1e20}
+@media(max-width:740px){
+ html body #story #passages [data-studio]{display:block}
+ [data-studio] .ob-sheet{position:static;min-height:0;max-height:none;padding:10px;gap:6px;display:grid;grid-template-columns:64px 1fr;align-items:center}
+ [data-studio] .ob-sheet .ob-mirror{grid-area:1/1/3/2}
+ [data-studio] .ob-sheet .ob-look-copy{display:none}
+ html body #story #passages [data-studio] .ob-sheet .ob-editor-nav{grid-template-columns:repeat(2,1fr);grid-column:1/-1}
+ html body #story #passages [data-studio] .ob-sheet footer.ob-editor-nav{grid-area:2/2;padding:0}
+ html body #story #passages [data-studio] .ob-stature .ob-steps{grid-template-columns:repeat(6,1fr)}
+ [data-studio] .ob-stature output{grid-row:1;grid-column:1/-1}
+ [data-studio] .ob-editor{padding:10px}
+}
+html body #story #passages [data-studio].editing-look .ob-sheet .ob-mirror{display:none}
+html body #story #passages [data-studio].editing-look .ob-sheet .ob-editor-nav button[aria-pressed=true]{color:#eee!important;border-color:#515053!important;box-shadow:none}
+html body #story #passages [data-studio] section.ob-lineage .ob-mirror{position:static;background:#19191a;border:none;grid-template-columns:85px minmax(0,1fr);clear:both}
+html body #story #passages [data-studio] section.ob-lineage .ob-look-copy strong{font:600 17px Calibri,Arial,sans-serif!important;color:#f7c897}
+html body #story #passages [data-studio] section.ob-lineage .ob-part-choices button.ob-tone{white-space:normal;overflow-wrap:normal;word-break:normal;flex:1 0 87px;max-width:140px;padding:14px 4px 5px!important;min-height:43px;background:linear-gradient(var(--tone),var(--tone)) top/100% 10px no-repeat,linear-gradient(#555,#303030)!important;border:1px solid #666!important;color:color-mix(in srgb,var(--tone) 45%,white)!important;font:600 14px Calibri,Arial,sans-serif!important}
+html body #story #passages [data-studio] section.ob-lineage .ob-part-choices button.ob-tone[aria-pressed=true]{outline:2px solid #ddd;outline-offset:-2px}
+html body #story #passages [data-studio] section.ob-lineage .ob-part-tabs button[aria-pressed=true]{color:#f1c68f!important;background:#414142!important;border-color:#999!important}
+html body #story #passages [data-studio] section.ob-lineage h2{font:600 22px Calibri,Arial,sans-serif;color:#eee}
+html body #story #passages [data-studio] section.ob-lineage>button{float:right;margin:0 0 5px}
+html body #story #passages [data-studio] section.ob-lineage .ob-part-footer{background:#1e1e20}
+@media(max-width:740px){
+ [data-studio].editing-look .ob-sheet{grid-template-columns:1fr}
+ html body #story #passages [data-studio].editing-look .ob-sheet footer.ob-editor-nav{grid-area:auto;grid-column:1/-1}
+}
+html body #story #passages [data-studio] .ob-sheet footer.ob-editor-nav[hidden]{display:none!important}

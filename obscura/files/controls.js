@@ -424,7 +424,7 @@
     function renderLook(sc, box, kind, p) {
       const v = sc.State.variables, s = sc.setup;
       const tone = (key, fallback) => {
-        const value = v.pc?.[key + " color"] || v["pc" + key + "color"];
+        const value = sc.State.passage === "Quickstart" && v["pc" + key + "color"] || v.pc?.[key + " color"] || v["pc" + key + "color"];
         const index = s["ob_" + key + "_colors"]?.indexOf(value);
         return shades[key][index] ? "#" + shades[key][index] : fallback;
       };
@@ -489,7 +489,17 @@
       const multi = api.lineages.length > 1;
       const baseline = JSON.stringify(api.read());
       let { kind, parts } = api.read();
-      const d = el("dialog", null, "ob-circuit ob-lineage");
+      const inline = initial && document.querySelector("[data-studio] .ob-editor");
+      const d = el(inline ? "section" : "dialog", null, "ob-circuit ob-lineage");
+      if (inline) {
+        if (inline.querySelector(".ob-lineage")) return;
+        inline.closest("[data-studio]").classList.add("editing-look");
+        d.close = () => {
+          inline.closest("[data-studio]").classList.remove("editing-look");
+          d.remove();
+          inline.querySelector("section:not([hidden])")?.focus();
+        };
+      }
       const options = el("div", null, "ob-parts"), info = el("p");
       const save = button(initial ? "Use appearance" : "Confirm · $35 · 30 min", () => {
         if (api.apply(kind, parts) || JSON.stringify(api.read()) === JSON.stringify({ kind, parts })) {
@@ -626,8 +636,21 @@
         if (!people.length) list.append(el("p", "Nobody else is here."));
         d.append(list);
       }
-      d.onclose = () => d.remove();
       draw();
+      if (inline) {
+        inline.prepend(d);
+        const footerLinks = inline.closest("[data-studio]").querySelector("footer.ob-editor-nav");
+        footerLinks.hidden = true;
+        const restore = d.close;
+        d.close = () => {
+          footerLinks.hidden = false;
+          restore();
+        };
+        window.scrollTo(0, 0);
+        d.querySelector("button").focus({ preventScroll: true });
+        return;
+      }
+      d.onclose = () => d.remove();
       document.body.append(d);
       d.showModal();
     }
@@ -883,10 +906,29 @@
       hub.dataset.studio = "1";
       const lines = [...hub.childNodes], nav = el("nav", null, "ob-editor-nav"), foot = el("footer", null, "ob-editor-nav");
       const panels = [], frame = el("div", null, "ob-editor");
-      const header = el("h1", "Character creation");
+      const header = el("aside", null, "ob-sheet");
+      const portrait = el("div", null, "ob-mirror"), summary = el("div", null, "ob-body-result");
+      const sc = window.SugarCube, v = sc.State.variables;
+      const name = el("h1", v.pcname || v.pc?.name || "Character");
+      header.append(name, portrait, nav);
+      const description = () => {
+        const a = sc.setup.ob_lineage?.read();
+        if (a) renderLook(sc, portrait, a.kind, a.parts);
+        const build = v.pc.physique_descriptor?.(), height = v.pc.height_descriptor?.();
+        summary.replaceChildren(el("span", "Physique"), el("strong", [height, build].filter(Boolean).join(" · ")));
+      };
+      const update = () => requestAnimationFrame(() => {
+        if (hub.isConnected) description();
+      });
+      hub.addEventListener("click", update);
+      hub.addEventListener("change", update);
+      hub.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") hub.querySelector("section.ob-lineage>button")?.click();
+      });
       function section(label) {
         const page = el("section", null, "ob-editor-page");
         const tab = button(label, () => {
+          hub.querySelector("section.ob-lineage>button")?.click();
           for (const [i, node] of panels.entries()) {
             node.hidden = node !== page;
             nav.children[i].setAttribute("aria-pressed", String(node === page));
@@ -905,8 +947,8 @@
         card.append(el("h3", title), node);
         where.append(card);
       }
-      for (const [key, name] of Object.entries({ skincolorchoice: "Skin tone", eyecolorchoice: "Eye color", hairlengthchoice: "Hair length", haircolorchoice: "Hair color", nippletypechoice: "Nipple shape", areolacolorchoice: "Areola color" })) {
-        tile(key === "skincolorchoice" ? core : ["nippletypechoice", "areolacolorchoice"].includes(key) ? anatomy : face, name, hub.querySelector("#" + key));
+      for (const [key, name2] of Object.entries({ skincolorchoice: "Skin tone", eyecolorchoice: "Eye color", hairlengthchoice: "Hair length", haircolorchoice: "Hair color", nippletypechoice: "Nipple shape", areolacolorchoice: "Areola color" })) {
+        tile(key === "skincolorchoice" ? core : ["nippletypechoice", "areolacolorchoice"].includes(key) ? anatomy : face, name2, hub.querySelector("#" + key));
       }
       for (const row of rows) {
         for (const li of [...row.children]) {
@@ -933,9 +975,91 @@
         } else if (node.nodeType === 3 || node.nodeName === "BR") node.remove();
         else if (node.nodeType === 1) core.append(node);
       }
-      hub.prepend(header, nav, frame, foot);
+      const labels = {
+        plumpness: ["Very slim", "Slim", "Average", "Curvy", "Full", "Heavy", "Very heavy"],
+        muscle: ["Soft", "Untrained", "Lightly toned", "Toned", "Athletic", "Muscular", "Powerful"],
+        hairiness: ["Bare", "Trimmed", "Natural", "Thick", "Bushy"]
+      };
+      for (const input of hubInputs()) {
+        const k = input.dataset.var, li = input.closest("li"), steps = li.querySelector(".ob-steps");
+        if (!steps) continue;
+        if (k === "height") {
+          li.querySelector("label").textContent = "Height";
+          const block = el("div", null, "ob-modification ob-stature");
+          block.append(el("h3", "Height"), input, steps);
+          li.remove();
+          core.prepend(block);
+          const value = steps.querySelector("output");
+          const show = () => {
+            value.textContent = v.pc.height_descriptor() + " · " + input.valueAsNumber / 10 + "%";
+          };
+          input.addEventListener("input", () => requestAnimationFrame(show));
+          show();
+        }
+        if (!labels[k]) continue;
+        const values = labels[k], grid = el("div", null, "ob-trait-bank");
+        if (k === "plumpness") li.querySelector("label").textContent = "Body size";
+        const colors = ["#94d8ff", "#86e2e1", "#90e29b", "#f2dc8a", "#ffb06c", "#ff8e97", "#d9a0ff"];
+        const refresh = () => [...grid.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === Math.round(input.valueAsNumber / Number(input.max) * (values.length - 1)))));
+        values.forEach((text, i) => {
+          const b = button(text, () => {
+            input.value = String(Math.round(i * Number(input.max) / (values.length - 1)));
+            for (const type of ["input", "change"]) input.dispatchEvent(new Event(type, { bubbles: true }));
+            refresh();
+            description();
+          });
+          b.style.setProperty("--label", colors[i]);
+          grid.append(b);
+        });
+        const fine = el("details");
+        fine.append(el("summary", "Fine adjustment"), steps);
+        li.append(grid, fine);
+        input.addEventListener("input", refresh);
+        refresh();
+      }
+      function hubInputs() {
+        return frame.querySelectorAll("li input[data-var]");
+      }
+      core.querySelector("ul")?.after(summary);
+      const extra = core.querySelector(".ob-modification:last-child");
+      if (extra?.querySelector("select")) extra.classList.add("ob-extra");
+      header.append(foot);
+      hub.prepend(header, frame);
       nav.firstElementChild.click();
+      description();
     }
+    function identityPage(hub) {
+      const names = hub.querySelector(".chargen-pcname-container"), nick = hub.querySelector("#textbox-pcnickname"), presets = hub.querySelector("#presets"), custom = hub.querySelector("#customize");
+      if (!names || !nick || !presets || !custom || hub.dataset.identity) return;
+      hub.dataset.identity = "1";
+      const sheet = el("div", null, "ob-identity"), left = el("section"), right = el("section");
+      const first = el("label", "Full name"), second = el("label", "Nickname (optional)");
+      first.htmlFor = names.querySelector("input")?.id || "";
+      second.htmlFor = nick.querySelector("input")?.id || "";
+      left.append(first, names, second, nick);
+      right.append(presets, custom);
+      for (const br of presets.querySelectorAll("label+br")) {
+        if (br.nextElementSibling?.matches("label")) br.remove();
+      }
+      const bottom = el("footer"), finish = hub.querySelector(":scope > button"), options = hub.querySelector("#kinkcontentoptions-container");
+      if (options) bottom.append(options);
+      if (finish) bottom.append(finish);
+      for (const n of [...hub.childNodes]) if (n.nodeType === 3 || n.nodeName === "BR") n.remove();
+      sheet.append(left, right, bottom);
+      hub.prepend(sheet);
+    }
+    const small = matchMedia("(max-width:740px)");
+    function fitRail() {
+      const sc = window.SugarCube;
+      if (!sc?.UIBar) return;
+      if (small.matches) sc.UIBar.stow(true);
+      else if (document.documentElement.dataset.autoRail === "yes") sc.UIBar.unstow(true);
+      document.documentElement.dataset.autoRail = small.matches ? "yes" : "no";
+    }
+    small.addEventListener("change", fitRail);
+    document.addEventListener("click", (e) => {
+      if (small.matches && !e.target.closest("#ui-bar") && !document.querySelector("#ui-bar.stowed")) window.SugarCube?.UIBar?.stow();
+    });
     function enhance() {
       const sc = window.SugarCube;
       if (!sc?.State || !sc.setup) return;
@@ -965,7 +1089,9 @@
         open.className = "ob-lineage-open";
         (hub.querySelector(".ob-local-actions") || hub).prepend(open);
       }
+      if (hub && sc.State.passage === "Start3") identityPage(hub);
       if (hub && sc.State.passage === "Quickstart") organizeCreation(hub);
+      if (hub && !hub.classList.contains("chargen") && document.documentElement.dataset.autoRail === void 0) fitRail();
       for (const group of document.querySelectorAll(".ob-inv-things")) search(group, group.querySelectorAll(".ob-inv-list li"), "Find an item");
       for (const group of document.querySelectorAll(".ob-intim-acts")) search(group, group.querySelectorAll(".ob-intim-panel button"), "Find an action");
     }
