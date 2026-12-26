@@ -3257,15 +3257,17 @@ function characterCopy(source){
  campaign:source.campaign?structuredClone(source.campaign):null}
 }
 window.obTemplates={
+ slot:i=>libraryOwner?memberSlot(libraryOwner)+'.look.'+i:'obscura.look.v1.'+i,
  list:()=> (db.characters||[]).map(characterCopy),
  save(source){
    const saved=characterCopy(source)
    if(!saved.name)return 'Enter a name first.'
    if(storageLocked)return 'Storage is locked. Your existing characters are safe.'
+   const wasTemporary=temporary
    const list=db.characters??=[]
    if(list.length>=60)return 'Your library has 60 characters. Remove one to make room.'
    list.push(saved);save()
-   if(temporary){list.pop();return 'Out of storage. Your character was not saved.'}
+   if(temporary){list.pop();temporary=wasTemporary;return 'Out of storage. Your character was not saved.'}
    return ''
  }
 }
@@ -3279,8 +3281,8 @@ function removeCharacter(i){
  modal('Remove '+c.name+'?','<p>Existing lives will stay on this device.</p>'+btn('Cancel','box.close()')+btn('Remove character','confirmRemoval('+i+')'))
 }
 function confirmRemoval(i){
- const removed=db.characters.splice(i,1);save()
- if(temporary){db.characters.splice(i,0,...removed);return modal('Storage unavailable','Your character is still in the library.')}
+ const wasTemporary=temporary,removed=db.characters.splice(i,1);save()
+ if(temporary){temporary=wasTemporary;db.characters.splice(i,0,...removed);return modal('Storage unavailable','Your character is still in the library.')}
  characters()
 }
 function chooseCharacter(i){
@@ -3494,7 +3496,7 @@ function useLibrary(owner){
  const raw=localStorage.getItem(owner?memberSlot(owner):storeKey)
  if(raw){
  const saved=JSON.parse(raw)
- if(!Array.isArray(saved.worlds)||!Array.isArray(saved.lives))throw Error()
+ if(!Array.isArray(saved.worlds)||!Array.isArray(saved.lives)||(saved.characters!=null&&(!Array.isArray(saved.characters)||saved.characters.some(c=>!c||typeof c.name!=='string'))))throw Error()
  data={...data,...saved}
  }
  }catch{storageLocked=true}
@@ -3880,7 +3882,7 @@ function studio(edit=false,template=null){
  form.dataset.chapter=key
  panel.querySelector('.steps').innerHTML=tabs.map((k,i)=>'<button type="button" data-tab="'+i+'" aria-pressed="'+(i===page)+'">'+k+'</button>').join('')
  const identity='<div class="pair"><label>Name<input name="who" autocomplete="off" value="'+esc(name)+'" maxlength="40" required></label><label>Age<input name="age" type="number" min="18" max="120" value="'+age+'" required></label></div>'
- const review='<h3>'+esc(w.name)+'</h3><p>'+esc(w.story)+'</p><fieldset class="prop"><legend>Starting place</legend>'+optionButtons('Place',w.places.map(p=>p.name),w.places[place].name)+'</fieldset><p>'+esc(w.places[place].description)+'</p>'
+ const review='<p>'+esc(arrivalPaths[v.Background].title+' · '+arrivalPaths[v.Background].skill)+'</p><h3>'+esc(w.name)+'</h3><p>'+esc(w.story)+'</p><fieldset class="prop"><legend>Starting place</legend>'+optionButtons('Place',w.places.map(p=>p.name),w.places[place].name)+'</fieldset><p>'+esc(w.places[place].description)+'</p>'
  form.innerHTML='<div class="split"><h2>'+key+'</h2><small>'+(page+1)+' / '+tabs.length+'</small></div>'+(key==='Identity'?identity:'')+(key==='Arrival'?review:'')+Object.keys(pages[key]).filter(k=>activeField(k,v)&&(multi||k!=='Species'&&(key!=='Traits'||k==='Piercings'))).map(k=>k==='Species'?optionButtons(k,species,v[k]):propertyRow(k,v[k])).join('')+'<div class="foot">'+(page?'<button type="button" data-tab="'+(page-1)+'">Back</button>':'<button type="button" data-cancel>Cancel</button>')+(edit?'<button class="action">Apply changes</button>':'')+(page<tabs.length-1?'<button class="action" type="button" data-tab="'+(page+1)+'">Next '+icon('Go')+'</button>':edit?'':'<button class="action">Begin life</button>')+'</div>'
  }
  form.oninput=()=>{if(page===0){name=form.elements.who.value;age=+form.elements.age.value;form.elements.who.setCustomValidity('');preview()}}
@@ -4265,6 +4267,83 @@ const callBtn=(title,call,hint='',enabled=true)=>'<button class="choice split" '
 const groupBox=(title,html)=>'<section class="simGroup"><h3>'+esc(title)+'</h3>'+html+'</section>'
 const simPanel=(title,body)=>modal(title,'<div class="simSheet">'+body+'</div>')
 const keyCall=(fn,k)=>fn+'(&quot;'+k+'&quot;)'
+// A background starts a personal story. Progress belongs to this life, even in a shared world.
+const arrivalPaths={
+ 'New arrival':{
+   title:'A spare key',skill:'Cooking',place:'Work',
+   hook:'The previous tenant left a key in an envelope. Inside is a handwritten invitation to a supper club. The cook who held it together just quit.',
+   first:'Test the handwritten recipe',second:'Serve the first table',
+   scene:'The last plate comes back clean. A regular asks if you can make this a weekly thing. The owner would rather sell the recipe outright.',
+   sell:'Sell the recipe',keep:'Keep the supper club',gig:'Cook for the regulars',result:'You kept a table open for the neighborhood.'},
+ Local:{
+   title:'The missing roll',skill:'Artistic',place:'Library',
+   hook:'A friend has found a roll of old negatives in a coat pocket. You recognize the street before the buildings came down.',
+   first:'Develop the negatives',second:'Identify the storefronts',
+   scene:'A collector offers cash for the originals. The neighborhood archive can only pay for guided walks, but it will keep the photos public.',
+   sell:'Sell the negatives',keep:'Start walking tours',gig:'Lead a photo walk',result:'The old street lives on in your walking tour.'},
+ Traveler:{
+   title:'Last bus out',skill:'Charisma',place:'Park',
+   hook:'A folded bus timetable falls out of your bag. Someone has circled three stops and scrawled a warning about the last connection.',
+   first:'Check the missed connections',second:'Interview stranded passengers',
+   scene:'A publisher wants your notes for a pocket guide. A group of night workers asks you to keep running the route in person instead.',
+   sell:'Sign the publishing deal',keep:'Run the night route',gig:'Guide the last connection',result:'You started a late service for people coming off shift.'}
+}
+function arrivalInfo(a){
+ const path=arrivalPaths[a.features?.Background]||arrivalPaths['New arrival']
+ const s=a.sim,story=s.arrivalStory??={step:0,last:0,shifts:0,earnings:0}
+ const found=pickAt(a,path.place),at=found>=0?found:a.world.places.length>1?(s.home+1)%a.world.places.length:s.home
+ return {path,story,at,venue:a.world.places[at].name}
+}
+function arrivalPage(){
+ const a=life,s=a.sim,{path,story:t,at,venue}=arrivalInfo(a)
+ const home=a.world.places[s.home].name
+ const place=t.step===0?s.home:at,here=a.at===place
+ const cost=t.step===0?20:t.step===1?45:60
+ const ready=here&&a.energy>=12&&a.food>=10&&s.health>=10
+ const text=t.step===0?path.hook:t.step===1?'The next lead is at '+venue+'. You need to meet the people who use the place.':t.step===2?path.scene:t.step===3?path.result:'You took the offer. The money is in your account.'
+ let actions=''
+ if(t.step<2||t.step===3){
+   if(t.step===3&&t.last===s.gameday)actions='<p>Come back tomorrow for another shift.</p>'
+   else if(!here)actions=callBtn('Go to '+(place===s.home?home:venue),'travelArrival()',journey()+' min')
+   else actions=callBtn([path.first,path.second,'',path.gig][t.step],'advanceArrival('+t.step+')',ready?cost+' min · '+path.skill:'Need 12 energy, 10 food and 10 health',ready)
+ }else if(t.step===2){
+   actions=callBtn(path.sell,'advanceArrival(2,false)','$90 once')+callBtn(path.keep,'advanceArrival(2,true)','$24–44 per shift · 1 hour')
+ }
+ const details=panelRow('Location',t.step===0?home:venue)+panelRow('Skill',path.skill+' · Level '+level(a,path.skill))+panelRow('Income','$'+t.earnings)+(t.step===3?panelRow('Shifts',t.shifts):'')
+ simPanel(path.title,'<p>'+esc(text)+'</p>'+groupBox('Your lead',details+actions))
+}
+function travelArrival(){
+ const {story,at}=arrivalInfo(life)
+ if(![0,1,3].includes(story.step))return
+ const target=story.step===0?life.sim.home:at
+ if(life.at===target)return
+ walk(target);arrivalPage()
+}
+function advanceArrival(step,keep){
+ const a=life,s=a.sim,{path,story:t,at}=arrivalInfo(a)
+ if(t.step!==step||step>3)return
+ let mins=0,line='',pay=0
+ if(step===2){
+   if(typeof keep!=='boolean')return
+   t.step=keep?3:4
+   if(keep){s.reputation+=3;line=path.result}
+   else{pay=90;line=path.sell+' · $90.'}
+ }else{
+   if(a.at!==(step===0?s.home:at)||a.energy<12||a.food<10||s.health<10||step===3&&t.last===s.gameday)return
+   mins=step===0?20:step===1?45:60
+   a.energy-=step===0?3:8
+   practice(a,path.skill,step===3?4:6)
+   if(step===0){t.step=1;line=path.first+'. You now know where to go next.'}
+   if(step===1){
+     t.step=2;line=path.second+'. Two offers are on the table.'
+     const i=a.world.people.findIndex((r,j)=>whereNPC(a,j)===at)
+     if(i>=0){connectNPC(a,i,path.title+': helped with the first visit.',6);line+=' '+a.world.people[i].name+' put in a good word.'}
+   }
+   if(step===3){t.last=s.gameday;t.shifts++;pay=24+2*level(a,path.skill);line=path.gig+' · Earned $'+pay+'.'}
+ }
+ if(pay){recordPayment(a,pay,path.title,'work');t.earnings+=pay}
+ tick(mins,line,'work');arrivalPage()
+}
 function lifeExtras(){
  const a=life,s=a.sim,read=root.querySelector('.read'),here=a.world.places[a.at]
  const meter=(k,n)=>'<div><div class="split"><small>'+k+'</small>'+n+'</div><meter aria-label="'+k+'" value="'+n+'" max="100" style="--bar:'+(n<25?'#f94b60':'#b4c9b0')+'"></meter></div>'
@@ -4278,6 +4357,8 @@ function lifeExtras(){
  const actions=read.querySelector('.pair')
  let more=s.league?.bout?choice('Resume fight',esc(s.league.bout.them.name),'showBout()'):''
  if(!shared&&a.world.id==='red'&&a.world.places[5]?.name==='Lantern Library'&&a.world.people[0]?.name==='Rin')more+=choice('The last crossing',chapters[s.storyStep||0]?.[0]||'Epilogue','ferryStory()')
+ const lead=arrivalInfo(a)
+ if(lead.story.step!==4)more+=choice(lead.path.title,['Start','Follow up','Decide','Shift'][lead.story.step],'arrivalPage()')
  if(a.at===s.home)more+=choice('Home','Kitchen & upgrades','residence()')
  if(!['Work','Shop','Sleep','Clinic','Gym','Library','Club','Park'].includes(here.act))more+=choice('Forage','30 min','doTask(&quot;forage&quot;)')
  if(a.at===s.offer?.at&&!s.offer.done)more+=choice('Local request','$'+contracts[s.offer.type].reward,'town()')
@@ -4344,7 +4425,7 @@ function doTask(k){
 }
 function progressBook(){
  const a=life,s=a.sim
- simPanel('Skills & milestones',groupBox('Practice',skills.map(k=>panelRow(k,'Level '+level(a,k)+' · '+(s.xp[k]||0)+'/100')).join(''))+groupBox('Milestones',[
+ simPanel('Skills & milestones',callBtn(arrivalInfo(a).path.title,'arrivalPage()','Background')+groupBox('Practice',skills.map(k=>panelRow(k,'Level '+level(a,k)+' · '+(s.xp[k]||0)+'/100')).join(''))+groupBox('Milestones',[
  ['Explore every location',s.discoveries.length,a.world.places.length],['Build a friendship',s.people.filter(n=>n.trust>=20).length,1],['Keep a date',s.people.reduce((t,n)=>t+n.dates,0),1],['Finish five shifts',Object.values(Sim.jobsOf(s)).reduce((t,j)=>t+j.shifts,0),5],['Improve your home',Object.keys(Sim.baseOf(s).built).length,3],['Pay the first rent',s.lastpaymentday?1:0,1]
  ].map(([k,n,m])=>panelRow(k,n>=m?'Complete':n+' / '+m)).join(''))+callBtn('Body changes','formsPanel()','View')+callBtn('Daily life','routine()','Practice'))
 }

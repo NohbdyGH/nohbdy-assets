@@ -604,7 +604,7 @@
       function presets() {
         slots.replaceChildren();
         for (let i = 1; i <= 3; i++) {
-          const key = "obscura.look.v1." + i;
+          const key = document.getElementById("obf")?.contentWindow?.obTemplates?.slot(i) || "obscura.look.v1." + i;
           let stored;
           try {
             stored = JSON.parse(localStorage.getItem(key));
