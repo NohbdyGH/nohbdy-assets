@@ -87,10 +87,12 @@
     const { r, options } = radioView(v);
     const a = options.find((o) => o.id === id);
     if (!a) return null;
+    const entry = { day: Number(v.gameday), label: a.label, pay: a.pay, minutes: a.minutes };
     v.obscuraRadio = {
+      log: [...r.log || [], entry].slice(-7),
       shows: r.shows + 1,
       last: Number(v.gameday),
-      slot: r.shows === 2 ? id : r.slot,
+      slot: r.shows === 2 ? id : r.slot ?? null,
       trust: Math.max(0, Math.min(10, r.trust + a.trust)),
       fund: r.fund + a.fund,
       line: a.line,
@@ -724,10 +726,16 @@
       function draw() {
         const v = sc.State.variables, { r, title, story, done, options } = radioView(v);
         d.replaceChildren(
-          button("Return to plaza", () => d.close()),
+          button("Close studio", () => d.close()),
           el("h2", done ? "Off air" : title),
           el("p", sc.setup.ob_time.clock() + " | Wallet $" + v.pcmoney + " | Station $" + r.fund + " | Trust " + r.trust + "/10")
         );
+        if (r.log?.length) {
+          const log = el("details");
+          log.append(el("summary", "Broadcast log"));
+          for (const e of [...r.log].reverse()) log.append(el("p", "Day " + e.day + " | " + e.label + " | " + e.minutes + " min | $" + e.pay));
+          d.append(log);
+        }
         if (done) {
           d.append(el("p", r.line), el("p", "Your next shift is tomorrow."));
           return;
@@ -747,6 +755,15 @@
             sc.setup.ob_time.advance_time(minutes);
             if (sc.State.variables !== v) return d.close();
             draw();
+            if (!radioView(v).done) {
+              d.replaceChildren(
+                el("h2", "Off air"),
+                el("p", v.obscuraRadio.line),
+                el("p", "Your shift ended after midnight. It counts toward the day you started."),
+                button("Next broadcast", draw),
+                button("Close studio", () => d.close())
+              );
+            }
           }));
         }
       }
