@@ -1,4 +1,4 @@
-<!doctype html><html data-init="no-js"><head><base href="https://cdn.jsdelivr.net/gh/NohbdyGH/nohbdy-assets@obscura-086i-test4/obscura/"><meta charset="utf-8">
+<!doctype html><html data-init="no-js"><head><base href="https://cdn.jsdelivr.net/gh/NohbdyGH/nohbdy-assets@obscura-086i-test6/obscura/"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdn.jsdelivr.net; connect-src 'none'">
 <title>Obscura</title></head><body>
@@ -990,18 +990,26 @@ dialog:not(.handset)&gt;button{margin:5px 6px 5px 0}
   };
   var leave = function () { front.classList.add('gone'); setTimeout(function () { if(front.classList.contains('gone'))front.hidden = true; }, 420); };
   window.obGame.close=leave;
+  window.obGame.inLife=function(){return started()};
   window.obGame.settings=function(){front.hidden=false;front.classList.remove('gone');front.contentWindow.campaignSettings()};
-  window.obGame.rules=function(){
-    var b=Array.from(document.querySelectorAll('#story-caption button')).find(function(x){return /^(options|settings)$/i.test(x.textContent.trim())});
-    if(!b)return;
-    leave();b.dataset.rules='1';b.click();delete b.dataset.rules;
+  window.obGame.rules=function(target,name){
+    var engine=SC();
+    if(!engine||!engine.Story.has(name))return;
+    new engine.Wikifier(target,engine.Story.get(name).processText());
   };
   document.addEventListener('click',function(event){
-    var b=event.target.closest('#story-caption button,#menu-item-settings a');
-    if(!b||b.dataset.rules||! /^(options|settings)$/i.test(b.textContent.trim()))return;
+    var b=event.target.closest('#ui-bar button,#menu-item-settings a,#menu-item-options a,#story-caption a');
+    if(!b||(!b.closest('#menu-item-settings,#menu-item-options')&&!/^(options|settings)$/i.test(b.textContent.trim())))return;
     event.preventDefault();event.stopImmediatePropagation();window.obGame.settings();
   },true);
-  var started = function () { return SC() && SC().State.passage && SC().State.passage !== SC().Config.passages.start; };
+  var started=function(){var passage=SC()?.State?.passage;return !!passage&&!['Start','Start2',SC().Config.passages.start].includes(passage)};
+  ready(function(){
+    window.jQuery(document).on(':dialogclosed.obMenu :passagedisplay.obMenu',function(){
+      setTimeout(function(){
+        if(!started()&&(front.hidden||front.classList.contains('gone'))&&!SC().Dialog.isOpen())window.obGame.show();
+      },80);
+    });
+  });
   var saves = function () { var S = SC().Save; return S && (S.browser ? S.browser.size : (S.slots && S.slots.count && S.slots.count()) || (S.autosave && S.autosave.has && S.autosave.has())); };
   // The menu frame owns the age gate.
 
@@ -1019,7 +1027,7 @@ dialog:not(.handset)&gt;button{margin:5px 6px 5px 0}
     });
   };
   $('obf-saves').onclick = function () { ready(function () { leave(); SC().UI.saves(); }); };
-  $('obf-options').onclick = function () { ready(function () { leave(); var b = document.querySelector('#menu-item-settings a, #menu-item-options a'); if (b) b.click(); else SC().UI.settings(); }); };
+  $('obf-options').onclick = function () { ready(window.obGame.settings); };
   if (window.sessionStorage.getItem('obf-new')) { window.sessionStorage.removeItem('obf-new'); ready(function () { SC().Engine.play('ObscuraPremise'); leave(); }); }
 })();
 </script>

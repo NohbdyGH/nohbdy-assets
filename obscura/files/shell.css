@@ -49,3 +49,10 @@ html.dimLights .portrait:before,html.still .mainMenu *{animation:none!important}
  #opening .splash img{height:auto;top:0;bottom:auto;mask-image:linear-gradient(#000 78%,transparent 100%)}
  #opening .splash:before{background:linear-gradient(#12050955,#120509 89%)}
 }
+.prefs nav{max-height:65vh;overflow:auto}
+.ob-rules{font:16px/1.55 system-ui;color:#f7e7db;overflow-wrap:anywhere}
+.ob-rules table{width:100%;table-layout:fixed;border-collapse:collapse}
+.ob-rules td{padding:8px 6px;border-bottom:1px solid #77404b66}
+.ob-rules input,.ob-rules select{max-width:100%;accent-color:#d64755}
+.ob-rules a{cursor:pointer;color:#ffada0}
+@media(max-width:670px){.prefs nav{max-height:24vh}}

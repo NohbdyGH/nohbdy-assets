@@ -14,7 +14,7 @@ function offlineSaves(){
   library();
   root.querySelector('.paper h1').after(Object.assign(document.createElement('button'),{textContent:'Redwater saves',onclick:()=>launchStory('saves')}));
 }
-enterHub=function(){
+window.openCurrentHub=function(){
   leaveRoom();box.close();atmosphere();
   const play=[['Continue',()=>campaign.hasSave()?launchStory('continue'):loadLife(db.last||0)],['Start a Life',()=>launchStory('new')],['Saved Lives',offlineSaves],['Characters',characters]];
   const worldsMenu=[['Explore Worlds',()=>worlds()],['My Worlds',manage],['Create a World',()=>editor()],['Multiplayer',multiplayer]];
@@ -49,19 +49,33 @@ const originalPrefs=applyPrefs;
 applyPrefs=function(){originalPrefs();syncReader()};
 syncReader();
 function campaignSettings(){
-  settings();
+  settings(true);
+}
+function addCampaignRules(){
+  if(!root.querySelector('.prefs'))return;
   const nav=root.querySelector('.prefs nav');
   const back=buttonForStory('Resume life',()=>campaign.close());
   root.querySelector('.prefFooter').prepend(back);
-  nav.append(buttonForStory('Advanced rules',()=>campaign.rules()));
+  for(const [label,key] of [['Difficulty','DifficultyOptions'],['World rules','StorylineOptions'],['Display','ColorOptions'],['Accessibility','AccessibilityOptions'],['Save rules','SaveOptions'],['Body terminology','BitsOptions'],['Detailed content','ContentOptions']]){
+    const tab=buttonForStory(label,()=>{
+      for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===tab));
+      const out=root.querySelector('#prefBody');
+      const page=document.createElement('div');page.className='ob-rules';
+      out.replaceChildren(page);
+      campaign.rules(page,key);
+      out.scrollTop=0;
+    });
+    nav.append(tab);
+  }
 }
 function buttonForStory(text,action){
   return Object.assign(document.createElement('button'),{textContent:text,onclick:action});
 }
 // Game rules belong to the current SugarCube save, display choices to the device.
 const readerSettings=settings;
-settings=function(){
+settings=function(inCampaign=false){
   readerSettings();
+  if(inCampaign||campaign.inLife()&&!root.querySelector('[onclick="play()"]')){addCampaignRules()}
   const nav=root.querySelector('.prefs nav'), out=root.querySelector('#prefBody');
   const page=parent.SugarCube, setup=page?.setup;
   if(!page?.State||!setup?.kink_content)return;

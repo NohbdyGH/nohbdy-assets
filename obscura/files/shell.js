@@ -3338,17 +3338,7 @@ function atmosphere(){
 
 atmosphere()
 function utility(name,call,key){return '<button aria-label="'+name+'" title="'+name+'" onclick="'+call+'">'+icon(key)+'</button>'}
-function enterHub(){
- leaveRoom();box.close();atmosphere()
- const left=[['Continue',db.lives.length?'loadLife(db.last||0)':null],['Start a Life','worlds()'],['Saved Lives','library()'],['Characters','characters()']]
- const right=[['Explore Worlds','catalog()'],['My Worlds','manage()'],['Create a World','editor()'],['Multiplayer','multiplayer()']]
- const list=group=>group.map(([name,fn])=>!fn?'<button disabled title="No saved life yet">Continue</button>':fn===chatURL?'<a href="'+chatURL+'" target="_blank" rel="noopener noreferrer">Global Chat</a>':btn(name,fn)).join('')
- root.innerHTML='<section class="mainMenu"><div class="portrait" role="img" aria-label="Lily"></div><div class="menuList"><h1 aria-label="Obscura by Nohbdy"></h1><nav aria-label="Main menu"><div><h3>Play</h3>'+list(left)+'</div><div><h3>Worlds & community</h3>'+list(right)+'</div></nav><button class="globalRoom" onclick="chatRoom()">Global Chat</button><div class="utilities">'+utility('Account','accountPage()','Person')+utility('Journal','logs()','Book')+utility('Settings','settings()','Tune')+'<a href="https://perchance.org/nohbdy" target="_blank" rel="noopener noreferrer" title="Nohbdy Hub" aria-label="Nohbdy Hub">'+icon('Home')+'</a>'+utility('Feedback','feedback()','Talk')+utility('Title screen','opening()','Exit')+'</div></div></section>'
- const scene=root.querySelector('.portrait')
- scene.style.backgroundImage='url('+balcony+')'
- menuHelp()
- window.scrollTo(0,0)
-}
+function enterHub(){return window.openCurrentHub?.()}
 function posterForm(){
  const form=document.querySelector('#author')
  form.insertAdjacentHTML('afterbegin','<div class="posterInput"><div id="posterSample"></div><div><label>World poster<input type="file" accept="image/png,image/jpeg,image/webp" id="coverFile"></label><label>Tags<input name="tags" maxlength="160" placeholder="Fantasy, romance, mystery"></label></div></div><div class="tags">'+['Fantasy','Modern','Mystery','Romance','Sci-fi','Slice of life'].map(t=>'<button type="button">'+t+'</button>').join('')+'</div>')
@@ -4623,4 +4613,3 @@ function resolveBout(move){
 }
 
 useLibrary(null)
-opening(true)

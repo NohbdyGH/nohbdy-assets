@@ -127,3 +127,9 @@ dialog.ob-lineage{width:min(94vw,48rem);padding:1rem 1.3rem;scroll-padding:1rem 
 body .ob-atlas .ob-map-view button[data-pin]{position:absolute!important;display:grid!important;place-items:center;min-width:0!important;min-height:0!important;width:clamp(19px,4%,34px)!important;height:auto!important;padding:0!important;margin:0!important;font:600 clamp(11px,1.4vw,17px) system-ui!important;transform:translate(-50%,-75%);opacity:.95}
 body .ob-atlas .ob-map-view button[data-pin][aria-current]{z-index:1;background:transparent!important;border:none!important;box-shadow:none;pointer-events:none;transform:translate(-50%,-98%)}
 .ob-map-view [data-pin] img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px #000)}
+.ob-map-view polygon:is(:focus-visible,[aria-current]){fill:#ffdc872b;stroke:#ffe5a8;stroke-width:1.8;outline:none}
+.ob-map-view polygon:is(:focus-visible,:hover){stroke:#fff;fill:#f2b36c61}
+.ob-map-view polygon{transition:fill .14s ease,stroke .14s ease}
+.ob-lineage .ob-part-choices button.ob-tone{color:#fff0e3!important;font-size:13px;flex:1 0 70px;min-width:62px;max-width:120px;background:linear-gradient(var(--tone) 0 12px,#20161e 12px)!important;padding:16px 4px 5px!important}
+.ob-lineage .ob-part-choices button.ob-choice{color:#f3c49b}
+.ob-lineage .ob-part-choices button.ob-choice[aria-pressed=true]{color:#fff4c9}

@@ -546,7 +546,8 @@
           if (shade) {
             b.className = "ob-tone";
             b.style.setProperty("--tone", "#" + shade);
-          }
+            b.textContent = c;
+          } else b.className = "ob-choice";
           bar.append(b);
         }
         reflect();
@@ -724,7 +725,6 @@
       input.setAttribute("aria-label", "Find a destination");
       const tabs = { Campus: "College", Town: "City" }, stops = ["Campus", "Town"];
       let zone = stops.find((k) => s.ob_maps[k]?.nodes?.[v.location]) || "Campus";
-      const icon = { HannaRdN: "⌂", HannaRdS: "⌂", Library: "▤", SummitMarket: "$", BlodgettGym: "⚒", UniMall: "♧", StudentParking: "P", CommunityCenter: "✚", RiversidePlaza: "▥", ChamberlainHall: "⚑", BancroftLn: "⌂", EmersonRd: "✦", HallowellRd: "✎", ThoreauRd: "✎", LongfellowRd: "⇄", PrescottRd: "⇄", NutmegSt: "✂", GinsengSt: "☕", SaffronSt: "★", DatePalmSt: "⌂", FadogiaSt: "♫", YohimbeSt: "☾" };
       const go = (k) => {
         if (k !== v.location && !s.ob_obscura_travel(k)) status.textContent = "That entrance is closed.";
       };
@@ -763,29 +763,25 @@
           const shape = document.createElementNS(svg.namespaceURI, "polygon");
           shape.setAttribute("points", n.imgcoords);
           shape.dataset.building = k;
+          shape.setAttribute("role", "button");
+          shape.setAttribute("tabindex", "0");
+          shape.setAttribute("aria-label", geo.places[k].name);
+          if (k === v.location) shape.setAttribute("aria-current", "location");
           shape.onclick = () => go(k);
-          shape.onpointerenter = () => status.textContent = geo.places[k].name;
+          shape.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              go(k);
+            }
+          };
+          shape.onfocus = shape.onpointerenter = () => {
+            const path = engine.shortestPath(geo, v.location, k);
+            status.textContent = geo.places[k].name + (v.location === k ? " · Here" : path ? " · " + engine.travelMinutes(path) + " min" : "");
+          };
+          shape.onblur = shape.onpointerleave = () => status.textContent = "You are at " + here.name + ".";
           svg.append(shape);
         }
         plot.append(svg);
-        for (const [k, n] of pts) {
-          const pin = button(icon[k] || "◆", () => go(k));
-          pin.title = geo.places[k].name;
-          pin.setAttribute("aria-label", pin.title);
-          pin.dataset.pin = k;
-          pin.style.cssText = "position:absolute!important;display:grid!important;place-items:center;width:4.5%!important;min-width:18px!important;max-width:32px!important;min-height:0!important;aspect-ratio:1;padding:0!important;margin:0!important;transform:translate(-50%,-50%)!important;transition:none!important;border-radius:50%!important;z-index:2;font:600 13px system-ui!important";
-          pin.style.left = n.markercoords[0] / 6 + "%";
-          pin.style.top = n.markercoords[1] / 3 + "%";
-          pin.onfocus = pin.onpointerenter = () => status.textContent = pin.title;
-          if (k === v.location) {
-            pin.setAttribute("aria-current", "location");
-            const marker = el("img");
-            marker.src = "files/img/locmarker.png";
-            marker.alt = "";
-            pin.replaceChildren(marker);
-          }
-          plot.append(pin);
-        }
         input.value = "";
         places();
         status.textContent = "You are at " + here.name + ".";
@@ -803,7 +799,13 @@
         zoom.textContent = wide ? "Fit map" : "Enlarge";
         draw();
         const active = plot.querySelector("[aria-current]");
-        view.scrollLeft = wide ? (active?.offsetLeft || plot.clientWidth / 2) - view.clientWidth / 2 : 0;
+        const x = nodesCenter(active);
+        view.scrollLeft = wide ? x * plot.clientWidth - view.clientWidth / 2 : 0;
+        function nodesCenter(shape) {
+          if (!shape) return 0.5;
+          const box = shape.getBBox();
+          return (box.x + box.width / 2) / 600;
+        }
       });
       bar.append(zoom, button("Close map", () => map.hidden = true));
       input.oninput = places;
