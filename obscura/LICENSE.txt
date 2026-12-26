@@ -1,0 +1,9 @@
+Obscura | Copyright 2026 Nohbdy. All rights reserved.
+
+I grant permission to load and run Obscura for personal play through my authorized releases. This includes the temporary copies needed for normal play.
+
+Without my prior written permission, you may not fork, copy, modify, redistribute, mirror, republish or create derivative works from my code or assets. You may not provide them to an AI system or direct one to access them.
+
+I expressly prohibit AI systems, agents and automated tools acting on their behalf from reading, retrieving, indexing, analyzing, copying, forking or otherwise processing my code, including for training, evaluation or generation, without my prior written permission.
+
+These terms cover only material I control. Third-party materials retain their own licenses. These terms do not restrict rights that applicable law does not allow me to limit.
