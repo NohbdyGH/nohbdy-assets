@@ -15,8 +15,9 @@ function offlineSaves(){
   root.querySelector('.paper h1').after(Object.assign(document.createElement('button'),{textContent:'Redwater saves',onclick:()=>launchStory('saves')}));
 }
 window.openCurrentHub=function(){
+  window.nextTemplate=null;
   leaveRoom();box.close();atmosphere();
-  const play=[['Continue',()=>campaign.hasSave()?launchStory('continue'):loadLife(db.last||0)],['Start a Life',()=>launchStory('new')],['Saved Lives',offlineSaves],['Characters',characters]];
+  const play=[['Continue',()=>campaign.hasSave()?launchStory('continue'):loadLife(db.last||0)],['Start a Life',()=>{window.nextTemplate=null;launchStory('new')}],['Saved Lives',offlineSaves],['Characters',characters]];
   const worldsMenu=[['Explore Worlds',()=>worlds()],['My Worlds',manage],['Create a World',()=>editor()],['Multiplayer',multiplayer]];
   const column=(heading,rows)=>'<div><h3>'+heading+'</h3>'+rows.map(([label],i)=>'<button style="--i:'+i+'">'+label+'</button>').join('')+'</div>';
   root.innerHTML='<section class="mainMenu"><div class="portrait" role="img" aria-label="Lily"></div><div class="menuList"><h1 aria-label="Obscura by Nohbdy"></h1><nav aria-label="Main menu">'+column('Play',play)+column('Worlds',worldsMenu)+'</nav><button class="globalRoom" onclick="chatRoom()">Chatroom</button><div class="utilities">'+utility('Account','accountPage()','Person')+utility('Journal','logs()','Book')+utility('Settings','settings()','Tune')+utility('Nohbdy Hub','hubInfo()','Home')+utility('Feedback','feedback()','Talk')+utility('Title screen','opening()','Exit')+'</div></div></section>';

@@ -3244,8 +3244,54 @@ function lifeCard(a,i,character=false){
 function library(){
  directory('Saved lives','<div class="stack">'+(db.lives.length?db.lives.map((a,i)=>lifeCard(a,i)).join(''):'<small>No saved lives on this device.</small>')+mainBtn('New life','worlds()','Plus')+'</div>')
 }
+// A character is reusable across worlds. Keep schedules, money and relationship state in the life.
+function characterCopy(source){
+ const features={}
+ for(const [key,spec] of Object.entries(specs)){
+   if(key in pages.Arrival)continue
+   const val=source.features?.[key]
+   if(Array.isArray(spec)?spec.includes(val):Number.isFinite(val)&&val>=spec.min&&val<=spec.max)features[key]=val
+ }
+ return {name:String(source.name||'').trim().slice(0,40),age:Math.max(18,Math.min(120,Math.floor(Number(source.age)||18))),features,
+ portrait:typeof source.portrait==='string'&&source.portrait.startsWith('data:image/jpeg;base64,')?source.portrait:'',
+ campaign:source.campaign?structuredClone(source.campaign):null}
+}
+window.obTemplates={
+ list:()=> (db.characters||[]).map(characterCopy),
+ save(source){
+   const saved=characterCopy(source)
+   if(!saved.name)return 'Enter a name first.'
+   if(storageLocked)return 'Storage is locked. Your existing characters are safe.'
+   const list=db.characters??=[]
+   if(list.length>=60)return 'Your library has 60 characters. Remove one to make room.'
+   list.push(saved);save()
+   if(temporary){list.pop();return 'Out of storage. Your character was not saved.'}
+   return ''
+ }
+}
 function characters(){
- directory('Characters',db.lives.length?'<div class="stack">'+db.lives.map((a,i)=>lifeCard(a,i,true)).join('')+'</div>':mainBtn('Create character','worlds()','Person'))
+ const list=window.obTemplates.list()
+ const cards=list.map((c,i)=>'<article class="templateCard"><span class="avatar">'+(c.portrait?'<img alt="" src="'+esc(c.portrait)+'">':portraitSVG({...defaults(),...c.features}))+'</span><div><strong>'+esc(c.name)+'</strong><small>'+c.age+' years old · '+esc(c.features.Build||'Human')+'</small></div>'+btn('Start a life','chooseCharacter('+i+')')+btn('Remove','removeCharacter('+i+')','','quiet')+'</article>').join('')
+ directory('Characters','<div class="stack">'+(cards||'<p>Save a character during creation to use their appearance in another world.</p>')+mainBtn('Create character','worlds()','Person')+(db.lives.length?'<h2>Current lives</h2>'+db.lives.map((a,i)=>lifeCard(a,i,true)).join(''):'')+'</div>')
+}
+function removeCharacter(i){
+ const c=db.characters?.[i];if(!c)return
+ modal('Remove '+c.name+'?','<p>Existing lives will stay on this device.</p>'+btn('Cancel','box.close()')+btn('Remove character','confirmRemoval('+i+')'))
+}
+function confirmRemoval(i){
+ const removed=db.characters.splice(i,1);save()
+ if(temporary){db.characters.splice(i,0,...removed);return modal('Storage unavailable','Your character is still in the library.')}
+ characters()
+}
+function chooseCharacter(i){
+ const c=window.obTemplates.list()[i];if(!c)return
+ modal(c.name,'<p>Choose a world. This starts a new life with fresh progress.</p>'+btn('Redwater College','startTemplate('+i+',0)')+db.worlds.slice(1).map((w,j)=>btn(esc(w.name),'startTemplate('+i+','+(j+1)+')')).join(''))
+}
+function startTemplate(i,j){
+ const c=window.obTemplates.list()[i];if(!c||!db.worlds[j])return
+ box.close()
+ if(!j){window.nextTemplate=c;return launchStory('new')}
+ wi=j;studio(false,c)
 }
 function logs(){
  directory('Journal',db.lives.length?db.lives.map(a=>'<details><summary>'+esc(a.name)+' · '+esc(a.world.name)+'</summary>'+a.log.slice().reverse().map(v=>'<p>'+esc(v)+'</p>').join('')+'</details>').join(''):mainBtn('New life','worlds()','Plus'))
@@ -3780,12 +3826,13 @@ function propertyRow(k,v){
 function valuesList(v,keys){
  return keys.filter(k=>activeField(k,v)).map(k=>'<div class="fact"><small>'+k+'</small><span>'+displayValue(k,v[k])+'</span></div>').join('')
 }
-function studio(edit=false){
- const w=edit?life.world:db.worlds[wi],a=edit?life:null
- const v={...defaults(),...a?.features,Species:a?.look||'Human'}
+function studio(edit=false,template=null){
+ const w=edit?life.world:db.worlds[wi],a=edit?life:template
+ const v={...defaults(),...a?.features,Species:a?.look||a?.features?.Species||'Human'}
  let name=a?.name||'',age=a?.age||28,place=a?.at||0,picture=a?.portrait||'',page=0
  const species=pages.Identity.Species.filter(k=>Array.isArray(w.species)&&w.species.includes(k))
  const multi=species.length>1
+ if(multi&&!species.includes(v.Species))v.Species=species[0]
  if(!multi)Object.assign(v,{Species:'Human',Ears:'Human',Tail:'None',Horns:'None',Wings:'None',Fangs:'None',Claws:'None'})
  const tabs=edit?pageKeys.slice(0,-1):pageKeys
  const scaffold='<div class="studio"><section class="passport"><div class="likeness"></div><h2></h2><small></small><label class="portraitFile">Choose portrait<input type="file" accept="image/png,image/jpeg,image/webp"></label><div class="facts"></div></section><section class="custom"><div class="steps"></div><form id="design"></form></section></div>'
@@ -3793,6 +3840,29 @@ function studio(edit=false){
  else{backdrop(w);directory('Create character',scaffold)}
  const panel=(edit?box:root).querySelector('.studio'),form=panel.querySelector('form'),card=panel.querySelector('.passport')
  card.append(panel.querySelector('.steps'))
+ const shelf=document.createElement('div')
+ shelf.className='templateShelf'
+ const items=window.obTemplates.list()
+ shelf.innerHTML='<label>Saved characters<select aria-label="Saved characters"><option value="">Choose a character</option></select></label><button type="button">Save character</button><small role="status"></small>'
+ const picker=shelf.querySelector('select'),note=shelf.querySelector('small')
+ items.forEach((c,i)=>picker.add(new Option(c.name,String(i))))
+ picker.disabled=!items.length
+ let inherited=a?.campaign
+ picker.onchange=()=>{
+   const selected=items[picker.value];if(!selected)return
+   Object.assign(v,defaults(),selected.features)
+   if(!multi)Object.assign(v,{Species:'Human',Ears:'Human',Tail:'None',Horns:'None',Wings:'None',Fangs:'None',Claws:'None'})
+   else if(!species.includes(v.Species))v.Species=species[0]
+   name=selected.name;age=selected.age;picture=selected.portrait;inherited=selected.campaign
+   page=0;render();note.textContent='Loaded '+name+'.'
+ }
+ shelf.querySelector('button').onclick=()=>{
+   if(!valid())return
+   const error=window.obTemplates.save({name,age,features:v,portrait:picture,campaign:inherited})
+   note.textContent=error||'Saved '+name+' on this device.'
+   if(!error){items.push(window.obTemplates.list().at(-1));picker.add(new Option(name,String(items.length-1)));picker.disabled=false}
+ }
+ card.append(shelf)
  const input=card.querySelector('input')
  input.onchange=async()=>{if(!input.files[0])return
  try{picture=await thumbnail(input.files[0],360,440);preview()}catch{input.parentNode.firstChild.nodeValue='Invalid image. Try again'}}
@@ -3841,7 +3911,7 @@ function studio(edit=false){
  form.onsubmit=e=>{
  e.preventDefault();if(!valid())return
  if(!edit&&page<tabs.length-1){page++;render();return}
- const changes={name:name.trim(),age,features:{...v},look:v.Species,portrait:picture}
+ const changes={name:name.trim(),age,features:{...v},look:v.Species,portrait:picture,campaign:inherited}
  if(edit){Object.assign(a,changes);play();profile();return}
  const time=[480,840,1200,1320][pages.Arrival['Starting time'].indexOf(v['Starting time'])]
  const entry={'New arrival':'You follow the address on your lease to ','Local':'You take the familiar shortcut to ',Traveler:'You leave the last stop behind and head for '}[v.Background]

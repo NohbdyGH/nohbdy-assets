@@ -415,6 +415,10 @@
           b.disabled = Number(b.dataset.amount) > 0 ? input.valueAsNumber >= Number(input.max) : input.valueAsNumber <= Number(input.min);
         });
       }
+      input.addEventListener("input", () => {
+        const pc = window.SugarCube.State.variables.pc;
+        if (pc && Object.hasOwn(pc, input.dataset.var)) pc[input.dataset.var] = input.valueAsNumber;
+      });
       reflect();
       input.after(steps);
       input.hidden = true;
@@ -899,6 +903,115 @@
         }
       }
     }
+    function characterShelf(hub, header, sc, refresh) {
+      const host = document.getElementById("obf")?.contentWindow;
+      if (!host?.obTemplates) return;
+      const api = host.obTemplates, v = sc.State.variables;
+      const holder = el("details", null, "ob-templates"), list = el("select"), note = el("small");
+      note.setAttribute("role", "status");
+      list.setAttribute("aria-label", "Saved characters");
+      let items = api.list(), original = null;
+      const fields = () => [...hub.querySelectorAll('input[type=range][data-obj="$pc"][data-var]')];
+      const tones = {
+        skin: ["Porcelain", "Porcelain", "Olive", "Olive", "Bronze", "Bronze", "Bronze", "Umber", "Umber", "Ebony"],
+        hair: ["White", "White", "White", "Chestnut", "Copper", "Copper", "Auburn", "Auburn", "Chestnut", "Chestnut", "Chestnut", "Black", "Black"],
+        eye: ["Blue", "Green", "Hazel", "Brown", "Brown", "Brown", "Blue", "Brown"]
+      };
+      const bands = {
+        Build: ["Slender", "Slender", "Athletic", "Curvy", "Broad"],
+        Muscle: ["Soft", "Toned", "Defined", "Muscular"],
+        "Breast size": ["Flat", "AA", "A", "B", "C", "D", "DD", "E", "F", "G", "H"],
+        Buttocks: ["Flat", "Small", "Round", "Large"]
+      };
+      const keys = { plumpness: "Build", muscle: "Muscle", "breast size": "Breast size", "ass size": "Buttocks" };
+      function project(values, colors, parts) {
+        const result2 = {
+          Height: Math.round(130 + values.height * 0.11),
+          Shoulders: parts.shoulders === "Wide" ? "Broad" : parts.shoulders,
+          "Distinctive detail": parts.markings === "Freckles" ? "Freckles" : "None",
+          "Hair style": parts.texture === "Straight" ? "Long straight" : "Waves"
+        };
+        for (const [key, label] of Object.entries(keys)) {
+          if (Number.isFinite(values[key])) result2[label] = bands[label][Math.round(values[key] * (bands[label].length - 1) / 1e3)];
+        }
+        for (const [k, label] of [["skin", "Skin tone"], ["eye", "Eyes"], ["hair", "Hair color"]]) {
+          const index = sc.setup["ob_" + k + "_colors"]?.indexOf(colors[k]);
+          if (tones[k][index]) result2[label] = tones[k][index];
+        }
+        return result2;
+      }
+      function saveCharacter() {
+        const values = Object.fromEntries(fields().map((n) => [n.dataset.var, n.valueAsNumber]));
+        const colors = {};
+        for (const k of Object.keys(shades)) {
+          const active = hub.querySelector("#" + k + "colorchoice [aria-pressed=true]");
+          if (active) colors[k] = active.title;
+        }
+        const look = sc.setup.ob_lineage.read();
+        const source = {
+          name: header.querySelector("h1").textContent,
+          age: v.pc?.age || original?.age || 18,
+          portrait: original?.portrait,
+          features: { ...original?.features, ...project(values, colors, look.parts) },
+          campaign: { values, colors, look }
+        };
+        const error = api.save(source);
+        note.textContent = error || "Character saved on this device.";
+        if (!error) {
+          items = api.list();
+          updateList();
+          list.value = String(items.length - 1);
+        }
+      }
+      function apply(c) {
+        if (!c) return;
+        original = c;
+        const f = c.features, stored = c.campaign;
+        const values = { ...stored?.values };
+        const old = stored?.look ? project(values, stored.colors || {}, stored.look.parts) : {};
+        if (old.Height !== f.Height) delete values.height;
+        for (const [key, label] of Object.entries(keys)) if (old[label] !== f[label] && f[label] != null) delete values[key];
+        if (Number.isFinite(f.Height) && values.height == null) values.height = Math.round((f.Height - 130) / 0.11);
+        for (const [key, label] of Object.entries(keys)) {
+          const i = bands[label].indexOf(f[label]);
+          if (i >= 0 && values[key] == null) values[key] = Math.round(i * 1e3 / (bands[label].length - 1));
+        }
+        for (const input of fields()) {
+          const val = values[input.dataset.var];
+          if (!Number.isFinite(val) || val < Number(input.min) || val > Number(input.max)) continue;
+          input.value = String(val);
+          for (const type of ["input", "change"]) input.dispatchEvent(new Event(type, { bubbles: true }));
+        }
+        for (const k of Object.keys(shades)) {
+          const label = { skin: "Skin tone", eye: "Eyes", hair: "Hair color" }[k], colors = sc.setup["ob_" + k + "_colors"] || [];
+          const color = (label && old[label] !== f[label] ? null : stored?.colors?.[k]) || colors[tones[k]?.indexOf(f[label])];
+          const index = colors.indexOf(color);
+          if (index >= 0) hub.querySelectorAll("#" + k + "colorchoice .ob-palette button")[index]?.click();
+        }
+        const lineage = sc.setup.ob_lineage;
+        const look = stored?.look ? structuredClone(stored.look) : lineage.read();
+        if (f["Distinctive detail"] && old["Distinctive detail"] !== f["Distinctive detail"]) look.parts.markings = f["Distinctive detail"] === "Freckles" ? "Freckles" : "None";
+        if (f.Shoulders && old.Shoulders !== f.Shoulders) look.parts.shoulders = f.Shoulders === "Broad" ? "Wide" : f.Shoulders;
+        if (f["Hair style"] && old["Hair style"] !== f["Hair style"]) look.parts.texture = f["Hair style"] === "Waves" ? "Wavy" : "Straight";
+        lineage.apply(look.kind, look.parts);
+        note.textContent = "Applied compatible appearance choices from " + c.name + ".";
+        refresh();
+      }
+      function updateList() {
+        list.replaceChildren(new Option("Load appearance", ""));
+        items.forEach((c, i) => list.add(new Option(c.name, String(i))));
+        list.disabled = !items.length;
+      }
+      list.onchange = () => apply(items[list.value]);
+      updateList();
+      holder.append(el("summary", "Saved characters"), list, button("Save character", saveCharacter), note);
+      header.insertBefore(holder, header.querySelector("footer"));
+      if (host.nextTemplate) {
+        apply(host.nextTemplate);
+        host.nextTemplate = null;
+        holder.open = true;
+      }
+    }
     function organizeCreation(hub) {
       if (hub.dataset.studio || !hub.querySelector("#skincolorchoice")) return;
       const rows = [...hub.querySelectorAll(":scope > .charcustomize-sliders-container")];
@@ -1027,6 +1140,7 @@
       hub.prepend(header, frame);
       nav.firstElementChild.click();
       description();
+      characterShelf(hub, header, sc, description);
     }
     function identityPage(hub) {
       const names = hub.querySelector(".chargen-pcname-container"), nick = hub.querySelector("#textbox-pcnickname"), presets = hub.querySelector("#presets"), custom = hub.querySelector("#customize");
@@ -1037,6 +1151,13 @@
       first.htmlFor = names.querySelector("input")?.id || "";
       second.htmlFor = nick.querySelector("input")?.id || "";
       left.append(first, names, second, nick);
+      const incoming = document.getElementById("obf")?.contentWindow?.nextTemplate;
+      if (incoming) {
+        const input = names.querySelector("input");
+        input.value = incoming.name;
+        for (const type of ["input", "change"]) input.dispatchEvent(new Event(type, { bubbles: true }));
+        left.append(el("small", "Choose your identity here. Select “Let me choose a few things first” to restore compatible appearance choices."));
+      }
       right.append(presets, custom);
       for (const br of presets.querySelectorAll("label+br")) {
         if (br.nextElementSibling?.matches("label")) br.remove();

@@ -162,3 +162,8 @@ html body .mainMenu .menuList .utilities button{border-radius:0;background:trans
 html body .mainMenu .menuList .utilities button:is(:focus-visible,:hover){color:#ffa19a}
 html body #opening .splash .dock button{background:linear-gradient(#2a1018cc,#0d080bc9);box-shadow:0 2px 15px #0a0207aa;border:1px solid #e5ae98;border-radius:0;font:500 17px Georgia,serif;letter-spacing:.24em}
 html body #opening .splash .dock button:is(:focus-visible,:hover){background:linear-gradient(#733042dd,#3e0d20dd);border-color:#ffd2af;box-shadow:0 0 26px #ea2b495e}
+.templateCard{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:12px;background:#171719;border-bottom:1px solid #383539}
+.templateCard strong,.templateCard small{display:block;overflow-wrap:anywhere}
+.templateShelf{display:grid;gap:8px;margin:14px 0;max-width:100%;min-width:0}
+.templateShelf select{width:100%;box-sizing:border-box}
+@media(max-width:600px){.templateCard{grid-template-columns:48px 1fr}.templateCard button{grid-column:1/-1}}

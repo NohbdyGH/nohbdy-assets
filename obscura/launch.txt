@@ -1,4 +1,4 @@
-<!doctype html><html data-init="no-js"><head><base href="https://cdn.jsdelivr.net/gh/NohbdyGH/nohbdy-assets@obscura-086i-test14/obscura/"><meta charset="utf-8">
+<!doctype html><html data-init="no-js"><head><base href="https://cdn.jsdelivr.net/gh/NohbdyGH/nohbdy-assets@obscura-086i-test15/obscura/"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https://cdn.jsdelivr.net; connect-src 'none'">
 <title>Obscura</title></head><body>
@@ -1023,12 +1023,26 @@ dialog:not(.handset)&gt;button{margin:5px 6px 5px 0}
   $('obf-new').onclick = function () {
     ready(function () {
       if (!started()) { SC().State.variables.obscuraAdult = true; SC().Engine.play('ObscuraPremise'); return leave(); }
-      if (window.confirm('Start over? A life you have not saved is lost.')) { window.sessionStorage.setItem('obf-new', '1'); SC().Engine.restart(); }
+      if (window.confirm('Start over? A life you have not saved is lost.')) { const selected=front.contentWindow.nextTemplate;
+        window.sessionStorage.setItem('obf-new',JSON.stringify({character:selected||null}));SC().Engine.restart(); }
     });
   };
   $('obf-saves').onclick = function () { ready(function () { leave(); SC().UI.saves(); }); };
   $('obf-options').onclick = function () { ready(window.obGame.settings); };
-  if (window.sessionStorage.getItem('obf-new')) { window.sessionStorage.removeItem('obf-new'); ready(function () { SC().Engine.play('ObscuraPremise'); leave(); }); }
+  const restart=window.sessionStorage.getItem('obf-new');
+  if(restart){
+    window.sessionStorage.removeItem('obf-new');
+    ready(function(){
+      let selected;
+      try{selected=JSON.parse(restart)?.character}catch{}
+      function begin(){
+        front.contentWindow.nextTemplate=selected||null;
+        SC().State.variables.obscuraAdult=true;
+        SC().Engine.play('ObscuraPremise');leave();
+      }
+      if(front.contentWindow.obTemplates)begin();else front.addEventListener('load',begin,{once:true});
+    });
+  }
 })();
 </script>
 

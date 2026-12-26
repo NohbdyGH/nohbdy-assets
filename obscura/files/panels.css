@@ -163,3 +163,7 @@ html body #story #passages [data-studio] section.ob-lineage .ob-part-footer{back
  html body #story #passages [data-studio].editing-look .ob-sheet footer.ob-editor-nav{grid-area:auto;grid-column:1/-1}
 }
 html body #story #passages [data-studio] .ob-sheet footer.ob-editor-nav[hidden]{display:none!important}
+.ob-templates{font:16px/1.35 Calibri,Arial,sans-serif;grid-column:1/-1;min-width:0}
+.ob-templates summary{cursor:pointer;color:#efc3ab;padding:6px 0;text-align:center}
+.ob-templates :is(select,button,small){width:100%;display:block;box-sizing:border-box;margin:6px 0;overflow-wrap:anywhere}
+.editing-look .ob-templates{display:none}
