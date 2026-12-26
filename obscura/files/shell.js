@@ -3032,7 +3032,7 @@ function editor(copy=false){
  backdrop(draftWorld)
  }
  window.scrollTo(0,0)
- root.innerHTML=topbar()+'<div class="stage creator"><section><div class="split"><h2>Place a pin</h2>'+btn('Back','worlds()')+'</div><label>Map artwork<input type="file" accept="image/png,image/jpeg,image/webp" onchange="attachMap(this)"></label><div class="atlas" id="canvas"></div><small>Click the map or enter coordinates. The first location is the default start.</small><div id="pins"></div></section><article class="glass sheet"><span class="eyebrow">World editor · Local</span><form id="author"><label>World name<input name="world" required maxlength="45"></label><label>Premise<textarea name="story" maxlength="600" required></textarea></label></form><form id="point"><label>Location<input name="label" required maxlength="36"></label><div class="pair"><label>East %<input name="x" type="number" required min="10" max="90" value="50"></label><label>South %<input name="y" type="number" required min="10" max="90" value="50"></label></div><label>Activity<select name="act"><option>Explore</option><option>Sleep</option><option>Shop</option><option>Work</option><option>Clinic</option><option>Gym</option><option>Library</option><option>Park</option><option>Club</option></select></label><label>Description<input name="desc" maxlength="300" required></label><div class="pair"><label>Resident (optional)<input name="resident" maxlength="36"></label><label>Age<input name="age" type="number" required min="18" max="120" value="28"></label></div><button>Add place</button></form><div role="status" id="issue"></div><hr><button class="action" form="author">Save draft</button><small>Private draft. Pantheon requires 140 characters and three tags to publish.</small></article></div>'
+ root.innerHTML=topbar()+'<div class="stage creator"><section><div class="split"><h2>Place a pin</h2>'+btn('Back','worlds()')+'</div><label>Map artwork<input type="file" accept="image/png,image/jpeg,image/webp" onchange="attachMap(this)"></label><div class="atlas" id="canvas"></div><small>Click the map or enter coordinates. The first location is the default start.</small><div id="pins"></div></section><article class="glass sheet"><span class="eyebrow">World editor · Local</span><form id="author"><label>World name<input name="world" required maxlength="45"></label><label>Premise<textarea name="story" maxlength="600" required></textarea></label></form><form id="point"><label>Location<input name="label" required maxlength="36"></label><div class="pair"><label>East %<input name="x" type="number" required min="10" max="90" value="50"></label><label>South %<input name="y" type="number" required min="10" max="90" value="50"></label></div><label>Activity<select name="act"><option>Explore</option><option>Sleep</option><option>Shop</option><option>Work</option><option>Clinic</option><option>Gym</option><option>Library</option><option>Park</option><option>Club</option></select></label><label>Description<input name="desc" maxlength="300" required></label><div class="pair"><label>Resident (optional)<input name="resident" maxlength="36"></label><label>Age<input name="age" type="number" required min="18" max="120" value="28"></label></div><button>Add place</button></form><div role="status" id="issue"></div><hr><button class="action" form="author">Save draft</button><small>Private draft. Publishing requires 140 characters and three tags to publish.</small></article></div>'
  const forge=root.querySelector('.creator'),left=forge.querySelector('section'),right=forge.querySelector('article')
  const controls=document.createElement('div')
  controls.className='split';controls.innerHTML='<h2>World details</h2>'+btn('Back','worlds()')
@@ -3234,9 +3234,9 @@ function directory(page,content){
  root.querySelector('h1').focus({preventScroll:true})
 }
 function worlds(i){
- if(i===undefined)return directory('New life',worldList())
+ if(i===undefined)return directory('Explore worlds',worldList()+btn('Community worlds','catalog()','World'))
  wi=i;const w=db.worlds[wi];backdrop(w)
- directory('My worlds','<div class="strip" style="background-image:url('+esc(artFor(w))+')" ></div><h2>'+esc(w.name)+'</h2><p>'+esc(w.story)+'</p><div class="stack">'+mainBtn('Create character','setupLife()')+btn('Edit a copy','editor(true)','Pen')+btn('World library','manage()','Book')+(i>0?(w.published?external('View on Pantheon',panURL+'#item='+encodeURIComponent(w.published),'Temple'):'<small>Public on Pantheon under your creator name. Includes poster, premise, places and residents.</small><button onclick="publishWorld('+i+',this)">Review &amp; publish on Pantheon</button><span role="status" id="postStatus"></span>'):'')+'</div>')
+ directory('My worlds','<div class="strip" style="background-image:url('+esc(artFor(w))+')" ></div><h2>'+esc(w.name)+'</h2><p>'+esc(w.story)+'</p><div class="stack">'+mainBtn('Create character','setupLife()')+btn('Edit a copy','editor(true)','Pen')+btn('World library','manage()','Book')+(i>0?(w.published?external('View listing',panURL+'#item='+encodeURIComponent(w.published),'Temple'):'<small>Public under your creator name. Includes poster, premise, places and residents.</small><button onclick="publishWorld('+i+',this)">Review &amp; publish</button><span role="status" id="postStatus"></span>'):'')+'</div>')
 }
 function lifeCard(a,i,character=false){
  return '<button class="lifeCard" onclick="loadLife('+i+')'+(character?';profile()':'')+'"><span class="avatar">'+(a.portrait?'<img alt="" src="'+esc(a.portrait)+'">':portraitSVG({...defaults(),...a.features}))+'</span><span><strong>'+esc(a.name)+'</strong><small>'+esc(a.world.name)+' · '+esc(a.world.places[a.at].name)+'</small><small>'+(character?a.age+' · '+esc(a.look):clock(a)+' · $'+a.money)+'</small></span>'+icon('Go')+'</button>'
@@ -3264,7 +3264,7 @@ function settings(){
  function group(i){
  wrap.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j))
  let html=''
- if(i===0)html='<div class="previewText"><p>Rain taps against the window. Across the canal, the diner sign flickers back to life.</p></div>'+range('size','Text size',16,28,19,'px')+range('spacing','Line spacing',130,210,165,'%')+range('measure','Reading width',36,80,69,'ch')+toggle('plain')
+ if(i===0)html='<div class="previewText"><p>The library is two blocks from campus. I can walk there in ten minutes.</p></div>'+range('size','Text size',16,28,19,'px')+range('spacing','Line spacing',130,210,165,'%')+range('measure','Reading width',36,80,69,'ch')+toggle('plain')
  if(i===1)html=['contrast','dense','flat','still','dimLights','skip'].map(toggle).join('')
  if(i===2){
  const opts=[['Random','Random scene'],['Seasonal','Local season and time'],...menuScenes.map((v,j)=>[String(16+j),v]),...seasonNames.flatMap((s,j)=>dayNames.map((v,n)=>[String(j*4+n),s+' · '+v]))]
@@ -3286,7 +3286,7 @@ function settings(){
 }
 let records=[]
 async function catalog(){
- directory('Explore Worlds','<div class="split"><h3>Community worlds</h3>'+external('Open Pantheon',panURL,'Temple')+'</div><input type="search" aria-label="Search Pantheon" placeholder="Search worlds, tags or creators"><small role="status" id="count">Connecting to Pantheon…</small><div id="records"></div>')
+ directory('Explore Worlds','<div class="split"><h3>Community worlds</h3>'+'</div><input type="search" aria-label="Search worlds" placeholder="Search worlds, tags or creators"><small role="status" id="count">Loading worlds…</small><div id="records"></div>')
  const output=root.querySelector('#records'),status=root.querySelector('#count'),input=root.querySelector('input')
  if(catalogReady)return showCatalog()
  output.innerHTML=skeleton()
@@ -3304,7 +3304,7 @@ async function catalog(){
  records=batches.flatMap(b=>b.value||[]).filter(r=>r.nsfw===false&&r.k==='scenario'&&r.n)
  if(!records.length)throw Error()
  catalogReady=true;if(output.isConnected)showCatalog()
- }catch{status.textContent='Catalog unavailable. Open Pantheon directly or retry.';output.innerHTML=btn('Retry','catalog()')}
+ }catch{status.textContent='Catalog unavailable. Please try again.';output.innerHTML=btn('Retry','catalog()')}
 }
 function usePremise(i){
  const r=records[i]
@@ -3313,7 +3313,7 @@ function usePremise(i){
  const tagsInput=document.querySelector('[name=tags]')
  tagsInput.value=draftWorld.tags.join(', ');tagsInput.oninput()
  document.querySelector('[name=world]').value=r.n.slice(0,45)
- document.querySelector('[name=story]').value=[r.b,'Pantheon · '+(r.cr||r.n)].join('\n').slice(0,600)
+ document.querySelector('[name=story]').value=[r.b,'By '+(r.cr||r.n)].join('\n').slice(0,600)
  document.querySelector('#issue').textContent='Imported title and summary. Add your own places before saving.'
 }
 
@@ -3390,7 +3390,7 @@ function showCatalog(){
  const matches=records.filter(r=>(!tag||r.t?.includes(tag))&&[r.n,r.cr,...(r.t||[])].join(' ').toLowerCase().includes(query.toLowerCase()))
  matches.sort((a,b)=>order==='Recent'?b.ts-a.ts:String(order==='Title'?a.n:a.cr).localeCompare(String(order==='Title'?b.n:b.cr)))
  const per=8,pages=Math.max(1,Math.ceil(matches.length/per));pg=Math.min(pg,pages-1)
- document.querySelector('#count').textContent=matches.length+' worlds · Pantheon / MNO'
+ document.querySelector('#count').textContent=matches.length+' worlds'
  area.querySelector('.posters').innerHTML=matches.slice(pg*per,(pg+1)*per).map(r=>tile(r.n,r.cr||'MNO',safeCover(r),'detail('+records.indexOf(r)+')')).join('')||'<p>No matching worlds.</p>'
  area.querySelector('.pages').innerHTML='<button '+(!pg?'disabled':'')+'>Previous</button><small>'+(pg+1)+' / '+pages+'</small><button '+(pg+1>=pages?'disabled':'')+'>Next</button>'
  const [prev,next]=area.querySelectorAll('.pages button')
@@ -3413,7 +3413,7 @@ function markWorld(i){
 }
 function manage(){
  const favorites=db.favorites||[]
- directory('My worlds',worldList()+btn('Published worlds','published()','World')+btn('Browse Pantheon','catalog()','Temple')+(favorites.length?'<h3>Bookmarks</h3><div class="posters">'+favorites.map((r,i)=>tile(r.n,r.cr||'MNO',safeCover(r),'openSaved('+i+')')).join('')+'</div>':''))
+ directory('My worlds',worldList(true)+btn('Published worlds','published()','World')+btn('Browse community worlds','catalog()','Temple')+(favorites.length?'<h3>Bookmarks</h3><div class="posters">'+favorites.map((r,i)=>tile(r.n,r.cr||'MNO',safeCover(r),'openSaved('+i+')')).join('')+'</div>':''))
 }
 function openSaved(i){
  const saved=db.favorites[i]
@@ -3474,10 +3474,10 @@ async function identify(connect=false){
  const result=connect?await pan.creator.connect():null
  const st=await pan.creator.status()
  if(attempt!==loginEpoch)return false
- if(st?.unreachable)throw Error('Pantheon is unavailable. Try again in a moment.')
+ if(st?.unreachable)throw Error('Sign-in is unavailable. Try again in a moment.')
  if(!st?.connected||!st.name){
  if(member)become(null)
- if(connect)throw Error('Finish signing in on Pantheon to continue.')
+ if(connect)throw Error('Finish signing in to continue.')
  return false
  }
  if(result?.name&&result.name!==st.name)throw Error('The active account changed. Please reconnect.')
@@ -3503,9 +3503,9 @@ async function leaveAccount(){
 function accountPage(request=null){
  pendingWorld=request
  const local=!getProvider()
- const intro=member?'<h2>'+esc(member)+'</h2><small>Signed in with Pantheon · '+db.lives.length+' saved lives in '+(libraryOwner?'your creator library':'this device library')+'</small>'+btn(libraryOwner?'Open device library':'Open creator library','switchLibrary()','Book')+btn('Published worlds','published()','World')+btn('Disconnect this device','leaveAccount()','Exit'):
- '<p>Play and save on this device without an account.</p><small>Sign in to publish or share. Your local library stays on this device.</small>'+(local?external('Create or sign in on Pantheon',panURL,'Person')+'<small>Open the hosted generator to connect. This file is a local preview.</small>':mainBtn('Create account or sign in','enterAccount()','Person'))
- directory('Obscura account','<section class="account stack">'+intro+'<div id="accountStatus" role="status"></div><hr><h2>Global Chat</h2><small>Optional. In Global Chat, open your profile and link your Pantheon creator page.</small>'+btn('Open Global Chat','chatRoom()','Talk')+'</section>')
+ const intro=member?'<h2>'+esc(member)+'</h2><small>Signed in · '+db.lives.length+' saved lives in '+(libraryOwner?'your creator library':'this device library')+'</small>'+btn(libraryOwner?'Open device library':'Open creator library','switchLibrary()','Book')+btn('Published worlds','published()','World')+btn('Disconnect this device','leaveAccount()','Exit'):
+ '<p>Play solo or join multiplayer as a guest.</p><small>Sign in to publish or share. Your local library stays on this device.</small>'+(local?external('Sign in',panURL,'Person')+'<small>Sign-in is available online.</small>':mainBtn('Create account or sign in','enterAccount()','Person'))
+ directory('Obscura account','<section class="account stack">'+intro+'<div id="accountStatus" role="status"></div><small>Obscura and Pantheon use the same account.</small></section>')
 }
 function requireMember(){
  if(member)return true
@@ -3540,7 +3540,7 @@ async function publishWorld(i,button){
  const who=member,w=db.worlds[i]
  const note=root.querySelector('#postStatus')
  if(w.story.replace(/\s+/g,' ').trim().length<140||(w.tags||[]).filter(t=>t&&t!=='world').length<3){
- note.textContent='Pantheon needs a description of at least 140 characters and three tags. Use Edit a copy to finish this draft.'
+ note.textContent='Publishing requires a description of at least 140 characters and three tags. Use Edit a copy to finish this draft.'
  return
  }
  button.disabled=true
@@ -3551,9 +3551,9 @@ async function publishWorld(i,button){
  const response=await provider.publish(item)
  if(!response?.id||response.creator&&response.creator!==who||member!==who)throw Error()
  w.published=response.id;save()
- note.textContent='Published on Pantheon as '+who+'.'
+ note.textContent='Published as '+who+'.'
  button.hidden=true
- }catch(e){note.textContent=e.code==='cancelled'?'Publication cancelled.':'Publication not confirmed. Check your Pantheon account.'}
+ }catch(e){note.textContent=e.code==='cancelled'?'Publication cancelled.':'Publication not confirmed. Check your account.'}
  finally{button.disabled=false}
 }
 async function enterWithIdentity(){
@@ -3569,17 +3569,10 @@ let chatHandle,beacon,feedbackDraft={text:'',cat:'idea',from:''}
 function plugin(name){return window.root?.[name]||window[name]}
 function chatRoom(){
  try{
- if(!chatHandle){
- const factory=plugin('globalChat')
- if(!factory)throw Error()
- const handle=factory({globalChat:{template:'hearth',autoOpen:false,fab:false,startOn:'global',attach:false,rooms:['general','stories'],theme:{accent:'#ff767a',panel:'#190e13',canvas:'#10090e'}}})
- if(handle instanceof String||typeof handle==='string'){
- const holder=document.createElement('div');holder.hidden=true;holder.innerHTML=String(handle);document.body.append(holder)
- }
- chatHandle=handle.globalChat
- }
- chatHandle.popOut()
- }catch{modal('Global Chat','<p>The chatroom requires the hosted Global Chat plugin. No messages have been sent.</p>')}
+   const open=plugin('openRoom')
+   if(!open)throw Error()
+   open()
+ }catch{modal('Chatroom','<p>Connect through the online game to join the chatroom.</p>')}
 }
 function feedback(){
  modal('Feedback','<form id="feedback"><label>Category<select name="category"><option value="idea">Idea</option><option value="bug">Bug report</option><option value="other">Other</option></select></label><label>Message<textarea name="body" maxlength="1000" rows="6" required></textarea></label><label>Contact (optional)<input name="contact" maxlength="80"></label><div role="status"></div><button class="action">Send to Nohbdy Hub</button></form>')
@@ -3605,7 +3598,7 @@ function feedback(){
 }
 function menuHelp(){
  const links=document.querySelector('.utilities')
- const hints={Account:'Sign in or manage your creator profile',Journal:'Read the history of your lives',Settings:'Change appearance and controls','Nohbdy Hub':'Open the hub in a new tab','Title screen':'Return to the cover',Feedback:'Send an idea, bug report or other note'}
+ const hints={Fullscreen:'Enter or leave fullscreen',Account:'Sign in or manage your creator profile',Journal:'Read the history of your lives',Settings:'Change appearance and controls','Nohbdy Hub':'Open the hub in a new tab','Title screen':'Return to the cover',Feedback:'Send an idea, bug report or other note'}
  const info=document.createElement('small');info.id='hint';info.setAttribute('aria-live','polite');links.after(info)
  for(const el of links.children){
  const label=el.getAttribute('aria-label')
@@ -3636,21 +3629,20 @@ function leaveRoom(){
 }
 function transmit(msg){if(socket)socket.send(JSON.stringify(msg))}
 function multiplayer(){
- if(!requireMember())return
  leaveRoom()
  modal('Multiplayer','<p role="status">Connecting…</p>'+skeleton(2))
  try{
  const s=socket=plugin('server')()
  s.onclose=s.onerror=()=>{if(s===socket){leaveRoom();modal('Disconnected','The shared session ended. Return to the menu to reconnect.');if(life&&root.querySelector('.read'))play()}}
- s.onmessage=e=>{if(s===socket)receive(JSON.parse(e.data))}
- s.onopen=()=>transmit({op:'list'})
+ s.onmessage=e=>{if(s===socket&&(box.open||shared))receive(JSON.parse(e.data))}
+ s.onopen=()=>{if(s===socket)transmit({op:'list'})}
  if(s.readyState===1)s.onopen()
  }catch{modal('Multiplayer','Shared worlds require the hosted server.')}
 }
 function receive(d){
  if(d.error)return modal('Multiplayer',esc(d.error)+btn('Back to worlds','multiplayer()'))
  if(d.list){
- modal('Multiplayer','<h3>Public worlds</h3>'+(d.list.map((r,i)=>btn(esc(r.name)+' · '+r.count+'/30','inspectRoom('+i+')')).join('')||'<p>No public worlds are open.</p>')+'<label>Invitation code<input id="invite" maxlength="24"></label>'+btn('Join by code','inspectRoom()')+'<hr><label>My worlds<select id="worldPick">'+db.worlds.map((w,i)=>'<option value="'+i+'">'+esc(w.name)+'</option>').join('')+'</select></label>'+btn('Host public','arrive(true)')+btn('Host invite only','arrive(false)'))
+ modal('Multiplayer','<h3>Public worlds</h3>'+(d.list.map((r,i)=>btn(esc(r.name)+' · '+r.count+'/30','inspectRoom('+i+')')).join('')||'<p>No public worlds are open.</p>')+'<label>Invitation code<input id="invite" maxlength="24"></label>'+btn('Join by code','inspectRoom()')+'<hr><label>Host a world<select id="worldPick">'+db.worlds.map((w,i)=>'<option value="'+i+'">'+esc(w.name)+'</option>').join('')+'</select></label>'+btn('Host public','arrive(true)')+btn('Host invite only','arrive(false)'))
  window.inspectRoom=i=>transmit({op:'inspect',code:d.list[i]?.code||box.querySelector('#invite').value.trim()})
  return
  }

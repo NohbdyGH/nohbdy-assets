@@ -19,12 +19,23 @@ window.openCurrentHub=function(){
   const play=[['Continue',()=>campaign.hasSave()?launchStory('continue'):loadLife(db.last||0)],['Start a Life',()=>launchStory('new')],['Saved Lives',offlineSaves],['Characters',characters]];
   const worldsMenu=[['Explore Worlds',()=>worlds()],['My Worlds',manage],['Create a World',()=>editor()],['Multiplayer',multiplayer]];
   const column=(heading,rows)=>'<div><h3>'+heading+'</h3>'+rows.map(([label],i)=>'<button style="--i:'+i+'">'+label+'</button>').join('')+'</div>';
-  root.innerHTML='<section class="mainMenu"><div class="portrait" role="img" aria-label="Lily"></div><div class="menuList"><h1 aria-label="Obscura by Nohbdy"></h1><nav aria-label="Main menu">'+column('Play',play)+column('Worlds &amp; community',worldsMenu)+'</nav><button class="globalRoom" onclick="chatRoom()">Global Chat</button><div class="utilities">'+utility('Account','accountPage()','Person')+utility('Journal','logs()','Book')+utility('Settings','settings()','Tune')+utility('Nohbdy Hub','hubInfo()','Home')+utility('Feedback','feedback()','Talk')+utility('Title screen','opening()','Exit')+'</div></div></section>';
+  root.innerHTML='<section class="mainMenu"><div class="portrait" role="img" aria-label="Lily"></div><div class="menuList"><h1 aria-label="Obscura by Nohbdy"></h1><nav aria-label="Main menu">'+column('Play',play)+column('Worlds',worldsMenu)+'</nav><button class="globalRoom" onclick="chatRoom()">Chatroom</button><div class="utilities">'+utility('Account','accountPage()','Person')+utility('Journal','logs()','Book')+utility('Settings','settings()','Tune')+utility('Nohbdy Hub','hubInfo()','Home')+utility('Feedback','feedback()','Talk')+utility('Title screen','opening()','Exit')+'</div></div></section>';
   const buttons=root.querySelectorAll('nav button');
   [...play,...worldsMenu].forEach(([,action],i)=>buttons[i].onclick=action);
   const refresh=()=>{buttons[0].disabled=!(db.lives.length||campaign?.hasSave());if(!parent.Obscura&&buttons[0].isConnected)setTimeout(refresh,300)};
   refresh();
   root.querySelector('.portrait').style.backgroundImage='url('+balcony+')';
+  const screen=document.createElement('button');
+  screen.setAttribute('aria-label','Fullscreen');
+  screen.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg>';
+  screen.onclick=async()=>{
+    try{
+      if(plugin('toggleScreen'))return plugin('toggleScreen')();
+      const doc=parent.document;
+      if(doc.fullscreenElement)await doc.exitFullscreen();else await doc.documentElement.requestFullscreen();
+    }catch{modal('Fullscreen','This browser does not allow fullscreen here.')}
+  };
+  root.querySelector('.utilities').lastElementChild.before(screen);
   menuHelp();window.scrollTo(0,0);
 };
 const firstCover=opening;
@@ -55,7 +66,7 @@ function addCampaignRules(){
   if(!root.querySelector('.prefs'))return;
   const nav=root.querySelector('.prefs nav');
   const back=buttonForStory('Resume life',()=>campaign.close());
-  root.querySelector('.prefFooter').prepend(back);
+  back.dataset.campaignBack='';root.querySelector('.prefFooter').prepend(back);
   for(const [label,key] of [['Difficulty','DifficultyOptions'],['World rules','StorylineOptions'],['Display','ColorOptions'],['Accessibility','AccessibilityOptions'],['Save rules','SaveOptions'],['Body terminology','BitsOptions'],['Detailed content','ContentOptions']]){
     const tab=buttonForStory(label,()=>{
       for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===tab));
@@ -125,9 +136,10 @@ settings=function(inCampaign=false){
     nav.append(limits);
   }
 };
-worldList=function(){
+worldList=function(owned=false){
   const red=tile('Redwater College','City of Redwater · Campus & downtown',cityUrl,"launchStory('new')");
   const own=db.worlds.map((w,i)=>i?tile(w.name,w.places.length+' places · '+w.people.length+' residents',artFor(w),'worlds('+i+')'):'').join('');
+  if(owned)return (own?'<div class="posters">'+own+'</div>':'<p>You haven’t created any worlds yet.</p>')+mainBtn('Create a world','editor()','Plus');
   return '<div class="split"><h3>Choose a world</h3>'+btn('Build a world','editor()','Plus','quiet')+'</div><div class="posters">'+red+own+'</div>';
 };
 window.localDistricts=()=>db.worlds.slice(1);
@@ -145,3 +157,19 @@ window.storeDistrictDraft=function(draft){
   if(temporary){db.worlds.pop();return null}
   return copy.name;
 };
+
+box.addEventListener('close',()=>{if(!box.open&&socket&&!shared)leaveRoom()});
+function dismissPage(){
+ if(root.querySelector('.prefs')&&root.querySelector('[onclick="play()"]'))return play();
+ if(root.querySelector('.prefs')&&root.querySelector('[data-campaign-back]'))return campaign.close();
+ enterHub();
+}
+document.addEventListener('click',e=>{
+ if(e.target===box){
+   const r=box.getBoundingClientRect();
+   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)box.close();
+ }else if(!box.open&&e.target.matches('.workspace'))dismissPage();
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!box.open&&root.querySelector('.workspace')&&!e.defaultPrevented)dismissPage();
+});

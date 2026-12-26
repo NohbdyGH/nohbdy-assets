@@ -350,6 +350,7 @@
           update(value);
         });
         b.title = value;
+        b.textContent = value;
         b.setAttribute("aria-label", part + " color " + value);
         b.style.setProperty("--swatch", shades[part][i] ? "#" + shades[part][i] : sc.setup.ob_color_table[value] || value);
         bar.append(b);
@@ -531,7 +532,10 @@
         row.setAttribute("aria-label", name);
         const swatches = choices2.includes("Amber") && choices2.includes("Natural");
         function reflect() {
-          heading.textContent = name + " · " + current;
+          const value = el("strong", current);
+          const shade = api.pigments[current];
+          if (shade) value.style.color = "color-mix(in srgb, #" + shade + " 65%, white)";
+          heading.replaceChildren(document.createTextNode(name + "  "), value);
           for (const b of bar.children) b.setAttribute("aria-pressed", String(b.title === current));
         }
         for (const c of new Set(!multi && name === "markings" ? ["None", "Freckles"] : choices2)) {
@@ -547,7 +551,10 @@
             b.className = "ob-tone";
             b.style.setProperty("--tone", "#" + shade);
             b.textContent = c;
-          } else b.className = "ob-choice";
+          } else {
+            b.className = "ob-choice";
+            b.style.setProperty("--accent", { Body: "#ffc080", Hair: "#efbb90", Face: "#97d9f6", Cosmetics: "#f4a2ca", Markings: "#c7b0ff" }[active] || "#ffaaa3");
+          }
           bar.append(b);
         }
         reflect();
@@ -974,4 +981,12 @@
     }).observe(document.body, { childList: true, subtree: true });
     enhance();
   })();
+  document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (target.matches("dialog[open]")) {
+      const r = target.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) target.close();
+    }
+    if (target.id === "ui-overlay" && window.SugarCube?.Dialog.isOpen()) window.SugarCube.Dialog.close();
+  });
 })();
