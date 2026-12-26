@@ -47,6 +47,62 @@
     }
   }
 
+  // world/radio.mjs
+  function radioView(v) {
+    const r = v.obscuraRadio || { shows: 0, trust: 0, fund: 0, last: -1 };
+    const options = [];
+    const offer = (id, label, minutes, pay, trust, fund, line, reply) => {
+      if (r.fund + fund >= 0) options.push({ id, label, minutes, pay, trust, fund, line, reply });
+    };
+    let title, story;
+    if (r.shows === 0) {
+      title = "Sound check";
+      story = 'Mara, 26, hands you a pair of headphones. "The last bus left twelve people at the library last night. I need someone on the phones. Or you can cut the ad that keeps this transmitter running."';
+      offer("calls", "Take calls", 45, 0, 2, 0, "You mark each missed stop on the timetable. Three callers read out the same bus number.", "Mara has a recording from the driver. He was sent back to the depot early.");
+      offer("spot", "Record the diner spot", 30, 12, 0, 40, "You get the line about bottomless coffee right on take nine. The diner buys the week.", "The diner wants its name on the traffic report. Half the night staff there ride that bus.");
+    } else if (r.shows === 1) {
+      title = "The last bus";
+      story = 'A dispatcher calls five minutes before airtime. "If you name the driver, he takes the fall." Mara slides the microphone across the desk.';
+      offer("report", "Read the dispatch logs", 60, 8, 2, 0, "You leave out the names and read the times. Someone at the depot hangs up halfway through.", "The depot posts a revised timetable. The last departure is now an hour later.");
+      offer("ads", "Sell the traffic report", 30, 22, -1, 35, "The diner gets a mention before every stop. The last caller asks if the damn bus is coming.", "The diner renews. The people at the library start their own ride board.");
+      offer("van", "Fund a ride home", 50, 0, 3, -40, "You book a van with station money and stay on the line until the final pickup.", "The riders send in a tape of everyone cheering when the van pulled up.");
+    } else if (r.shows === 2) {
+      title = "Pitch meeting";
+      story = 'Mara has a regular slot to fill. "Bring me a room full of callers or enough cash to hire an engineer. Otherwise I can give you the overnight desk."';
+      if (r.trust >= 2) offer("public", "Host the call-in", 60, 30, 1, 0, "You put the first caller through. The lines stay lit for an hour.", "Mara gives you the studio key. Your audience wants a weekly phone-in.");
+      if (r.fund >= 35) offer("studio", "Produce a live showcase", 75, 42, 0, -35, "The engineer rescues a dead microphone mid-interview. Nobody listening hears the switch.", "Two venues sign up for regular interviews. You get the producer credit.");
+      offer("night", "Take the overnight desk", 30, 18, 1, 10, "You cut the weather bulletin between two interviews and leave a fresh pot of coffee.", "Mara pins your name to the overnight roster.");
+    } else {
+      title = { public: "Open lines", studio: "Live from Redwater", night: "After hours" }[r.slot];
+      story = "The studio is yours for one shift a day. Paid spots build the station fund. Field reports spend it and bring listeners back.";
+      const rate = { public: 28, studio: 36, night: 20 }[r.slot];
+      offer("host", "Run your show", 60, rate + r.trust * 2, 1, 0, "You close with a message from the last bus home.", "Mara leaves a fresh stack of listener mail beside your chair.");
+      offer("sponsor", "Cut a sponsor break", 35, rate + 15, -2, 20, "You read the copy twice and invoice the sponsor.", "Two regular callers complain about the extra ads.");
+      offer("field", "Report from the street", 75, rate, 3, -20, "You take a recorder out and let the night shift tell its own story.", "The interview gets replayed on the morning show.");
+    }
+    const done = r.last >= Number(v.gameday);
+    return { r, title, story, done, options: done ? [] : options };
+  }
+  function broadcast(v, id) {
+    const { r, options } = radioView(v);
+    const a = options.find((o) => o.id === id);
+    if (!a) return null;
+    v.obscuraRadio = {
+      shows: r.shows + 1,
+      last: Number(v.gameday),
+      slot: r.shows === 2 ? id : r.slot,
+      trust: Math.max(0, Math.min(10, r.trust + a.trust)),
+      fund: r.fund + a.fund,
+      line: a.line,
+      reply: a.reply
+    };
+    if (a.pay) {
+      v.pcmoney = Number(v.pcmoney) + a.pay;
+      ledgerAdd(v, { amount: a.pay, kind: "work", what: "Campus radio" });
+    }
+    return a.minutes;
+  }
+
   // world/districts.mjs
   var clean = (s, n = 64) => typeof s === "string" ? s.trim().slice(0, n) : "";
   var coord = (x) => Number.isFinite(x) ? Math.max(6, Math.min(94, x)) : 50;
@@ -658,6 +714,46 @@
       document.body.append(d);
       d.showModal();
     }
+    function radio(sc) {
+      const d = el("dialog", null, "ob-circuit ob-district");
+      let changed = false;
+      d.onclose = () => {
+        d.remove();
+        if (changed && sc.State.passage === "ObscuraHub") sc.Engine.play("ObscuraHub");
+      };
+      function draw() {
+        const v = sc.State.variables, { r, title, story, done, options } = radioView(v);
+        d.replaceChildren(
+          button("Return to plaza", () => d.close()),
+          el("h2", done ? "Off air" : title),
+          el("p", sc.setup.ob_time.clock() + " | Wallet $" + v.pcmoney + " | Station $" + r.fund + " | Trust " + r.trust + "/10")
+        );
+        if (done) {
+          d.append(el("p", r.line), el("p", "Your next shift is tomorrow."));
+          return;
+        }
+        if (r.reply) d.append(el("p", r.reply));
+        d.append(el("p", story));
+        for (const a of options) {
+          const delta = (n) => (n > 0 ? "+" : "") + n;
+          const effects = [a.minutes + " min", "$" + a.pay + " pay"];
+          if (a.fund) effects.push(delta(a.fund) + " station funds");
+          if (a.trust) effects.push(delta(Math.max(0, Math.min(10, r.trust + a.trust)) - r.trust) + " trust");
+          d.append(button(a.label + " · " + effects.join(" / "), () => {
+            if (sc.State.variables !== v) return d.close();
+            const minutes = broadcast(v, a.id);
+            if (!minutes) return;
+            changed = true;
+            sc.setup.ob_time.advance_time(minutes);
+            if (sc.State.variables !== v) return d.close();
+            draw();
+          }));
+        }
+      }
+      document.body.append(d);
+      draw();
+      d.showModal();
+    }
     function districts(sc) {
       const v = sc.State.variables, s = sc.setup, dialog = el("dialog", null, "ob-circuit ob-district");
       let changed = false;
@@ -1194,7 +1290,7 @@
       const hub = document.querySelector("#passages .passage:last-child");
       if (sc.State.passage === "ObscuraHub" && hub && !hub.querySelector(".ob-local-actions") && s.ob_inventory_show) {
         const row = el("div", null, "ob-local-actions");
-        row.append(button("Inventory", () => s.ob_inventory_show()), button("Equipment", () => s.ob_arms_open()));
+        row.append(button("Campus radio", () => radio(sc)), button("Inventory", () => s.ob_inventory_show()), button("Equipment", () => s.ob_arms_open()));
         if (s.ob_fights_here()) {
           s.ob_fight_listeners ||= [];
           if (!s.ob_fight_listeners.includes(result)) s.ob_fight_listeners.push(result);
