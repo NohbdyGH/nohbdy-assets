@@ -1,4 +1,65 @@
 (() => {
+  // world/circuit.mjs
+  function ranking(v) {
+    return v.obscuraCircuit ||= { rank: 0, titles: 0, history: [] };
+  }
+  function contracts(v, name, style) {
+    const r = ranking(v), skill = Math.min(10, 1 + r.rank + r.titles);
+    const prize = 25 + 15 * skill + (r.rank === 7 ? 80 : 0);
+    const base = { name, style, skill, strength: skill, max: 48 + skill * 5, will: skill, kills: false };
+    const offers = [
+      { id: "standard", label: "Standard", note: "Bring your usual equipment.", prize, foe: base },
+      {
+        id: "iron",
+        label: "Iron guard",
+        note: "Your opponent wears a padded vest. Each hit loses 3 damage before stance effects.",
+        prize: prize + 35,
+        foe: { ...base, armour: { name: "Padded vest", protection: 3 } }
+      },
+      {
+        id: "bare",
+        label: "Bare knuckle",
+        note: "Stow your weapon and armor first. Your opponent has 15 extra health.",
+        locked: !!(v.obscuraCombat?.weapon || v.obscuraCombat?.armour),
+        prize: prize + 55,
+        foe: { ...base, max: base.max + 15 }
+      }
+    ];
+    const last = r.history[0];
+    if (last?.name === name && last.day === Number(v.gameday) && !["won", "yielded"].includes(last.outcome)) {
+      offers.push({
+        id: "rematch",
+        label: "Immediate rematch",
+        note: "Your opponent starts with 30 stamina after the last bout. The purse is halved.",
+        prize: Math.floor(prize / 2),
+        foe: { ...base, stamina: 30 }
+      });
+    }
+    return offers;
+  }
+  function recordBout(f, v) {
+    if (f.from !== "ob-circuit" || !f.ended || f.circuitRecorded) return;
+    f.circuitRecorded = true;
+    const r = ranking(v), win = ["won", "yielded"].includes(f.ended);
+    const entry = {
+      name: f.them.name,
+      rounds: f.rounds,
+      outcome: f.ended,
+      paid: win ? f.prize : 0,
+      contract: r.pending || "Standard",
+      day: Number(v.gameday),
+      number: (r.bouts || r.history.length) + 1
+    };
+    r.bouts = entry.number;
+    delete r.pending;
+    r.history.unshift(entry);
+    r.history = r.history.slice(0, 10);
+    if (win && ++r.rank === 8) {
+      r.rank = 0;
+      r.titles++;
+    }
+  }
+
   // world/ledger.mjs
   var LEDGER_KEY = "obscuraLedger";
   var MONEY_KINDS = ["work", "sales", "gifts", "rent", "food", "clothes", "home", "arms", "fights", "crime", "projects", "family", "health", "other"];
@@ -76,6 +137,20 @@
       title = { public: "Open lines", studio: "Live from Redwater", night: "After hours" }[r.slot];
       story = "The studio is yours for one shift a day. Paid spots build the station fund. Field reports spend it and bring listeners back.";
       const rate = { public: 28, studio: 36, night: 20 }[r.slot];
+      const bout = v.obscuraCircuit?.history?.[0];
+      if (bout?.number && !bout.covered && Number(v.gameday) - bout.day <= 2) {
+        const won = bout.paid > 0;
+        offer(
+          "ringside",
+          "Review your bout with " + bout.name,
+          45,
+          rate + (won ? 25 : 10),
+          won ? 1 : 2,
+          15,
+          "Mara rolls the tape. You talk through " + bout.rounds + " rounds with " + bout.name + ". " + (won ? "She makes you explain the finish twice." : "You stop the replay at the moment it got away from you."),
+          "The gym pays for another segment. A caller wants to hear from " + bout.name + " next."
+        );
+      }
       offer("host", "Run your show", 60, rate + r.trust * 2, 1, 0, "You close with a message from the last bus home.", "Mara leaves a fresh stack of listener mail beside your chair.");
       offer("sponsor", "Cut a sponsor break", 35, rate + 15, -2, 20, "You read the copy twice and invoice the sponsor.", "Two regular callers complain about the extra ads.");
       offer("field", "Report from the street", 75, rate, 3, -20, "You take a recorder out and let the night shift tell its own story.", "The interview gets replayed on the morning show.");
@@ -87,6 +162,7 @@
     const { r, options } = radioView(v);
     const a = options.find((o) => o.id === id);
     if (!a) return null;
+    if (id === "ringside") v.obscuraCircuit.history[0].covered = true;
     const entry = { day: Number(v.gameday), label: a.label, pay: a.pay, minutes: a.minutes };
     v.obscuraRadio = {
       log: [...r.log || [], entry].slice(-7),
@@ -341,48 +417,45 @@
       b.onclick = action;
       return b;
     }
-    function ranking(v) {
-      return v.obscuraCircuit ||= { rank: 0, titles: 0, history: [] };
-    }
-    function result(f, v) {
-      if (f.from !== "ob-circuit" || !f.ended) return;
-      const r = ranking(v), win = ["won", "yielded"].includes(f.ended);
-      r.history.unshift({ name: f.them.name, rounds: f.rounds, outcome: f.ended, paid: win ? f.prize : 0 });
-      r.history = r.history.slice(0, 10);
-      if (win && ++r.rank === opponents.length) {
-        r.rank = 0;
-        r.titles++;
-      }
-    }
     function showCircuit() {
       const sc = window.SugarCube, s = sc.setup, v = sc.State.variables;
       const rank = ranking(v), [name, age, style, line] = opponents[rank.rank];
-      const skill = Math.min(10, 1 + rank.rank + rank.titles), prize = 25 + 15 * skill + (rank.rank === 7 ? 80 : 0);
       const d = el("dialog", null, "ob-circuit");
-      d.append(
-        button("Close", () => d.close()),
-        el("h2", "Redwater fight circuit"),
-        el("p", "Bout " + (rank.rank + 1) + " of 8 · Titles " + rank.titles),
-        el("h3", name + " · " + age + " · " + style),
-        el("p", "“" + line + "”"),
-        el("p", "Health " + s.ob_fight_health() + "/100 · Winner earns $" + prize),
-        el("small", "A loss can cost you money, equipment and recovery time.")
-      );
-      const fight = button("Fight " + name, () => {
-        d.close();
-        s.ob_fight_start(
-          { name, style, skill, strength: skill, max: 48 + skill * 5, will: skill, kills: false },
-          { from: "ob-circuit", opening: [name + " · " + age + " · “" + line + "”"], prize, prizeWhat: "Redwater fight circuit" }
+      const tips = { wild: "Expect heavy swings and grabs.", cunning: "Watch for dodges and feints.", cautious: "Expect more guarding once hurt.", brawler: "Expect quick strikes mixed with heavy hits." };
+      function draw(id) {
+        const offers = contracts(v, name, style), pick = offers.find((o) => o.id === id) || offers[0];
+        d.replaceChildren(
+          button("Close", () => d.close()),
+          el("h2", "Redwater fight circuit"),
+          el("p", "Bout " + (rank.rank + 1) + " of 8 · Titles " + rank.titles),
+          el("h3", name + " · " + age + " · " + style),
+          el("p", "“" + line + "”"),
+          el("p", tips[style]),
+          el("p", "Your health " + s.ob_fight_health() + "/100 · " + name + " " + pick.foe.max + " HP")
         );
-      });
-      fight.disabled = s.ob_fight_health() < 30;
-      if (fight.disabled) d.append(el("p", "Recover to 30 health before entering."));
-      d.append(el("hr"), fight, button("Check equipment", () => {
-        d.close();
-        s.ob_arms_open();
-      }));
-      if (rank.history.length) d.append(el("h3", "Fight record"));
-      for (const a of rank.history) d.append(el("p", a.name + " · " + a.outcome + " · " + a.rounds + " rounds · $" + a.paid));
+        for (const offer of offers) {
+          const b = button(offer.label + " · $" + offer.prize, () => draw(offer.id));
+          b.setAttribute("aria-pressed", String(pick === offer));
+          if (pick === offer) b.style.boxShadow = "inset 0 -3px #ff7982";
+          d.append(b);
+        }
+        d.append(el("p", pick.label + " · " + pick.note), el("small", "A loss can cost you money, equipment and recovery time."));
+        const fight = button("Fight " + name, () => {
+          if (sc.State.variables !== v || s.ob_fight_health() < 30 || !contracts(v, name, style).some((o) => o.id === pick.id && !o.locked)) return;
+          rank.pending = pick.label;
+          d.close();
+          s.ob_fight_start(pick.foe, { from: "ob-circuit", opening: [name + " · " + age + " · “" + line + "”", pick.label + " · $" + pick.prize], prize: pick.prize, prizeWhat: "Redwater fight circuit" });
+        });
+        fight.disabled = s.ob_fight_health() < 30 || !!pick.locked;
+        if (s.ob_fight_health() < 30) d.append(el("p", "Recover to 30 health before entering."));
+        d.append(el("hr"), fight, button("Check equipment", () => {
+          d.close();
+          s.ob_arms_open();
+        }));
+        if (rank.history.length) d.append(el("h3", "Fight record"));
+        for (const a of rank.history) d.append(el("p", a.name + " · " + (a.contract || "Standard") + " · " + a.outcome + " · " + a.rounds + " rounds · $" + a.paid));
+      }
+      draw("standard");
       d.onclose = () => d.remove();
       document.body.append(d);
       d.showModal();
@@ -807,12 +880,12 @@
         const copy = button("Save editable copy", () => {
           const draft = recoverDraft(d);
           const name = draft && document.getElementById("obf").contentWindow.storeDistrictDraft(draft);
-          result2.textContent = name ? "Saved in My Worlds as " + name + "." : "Could not save the draft. Check browser storage.";
+          result.textContent = name ? "Saved in My Worlds as " + name + "." : "Could not save the draft. Check browser storage.";
           copy.disabled = !!name;
         });
-        const result2 = el("p");
-        result2.setAttribute("role", "status");
-        recovery.append(copy, result2);
+        const result = el("p");
+        result.setAttribute("role", "status");
+        recovery.append(copy, result);
         dialog.append(recovery);
         const map = el("div", null, "ob-plot"), links = el("div");
         d.places.forEach((target, i) => {
@@ -1038,20 +1111,20 @@
       };
       const keys = { plumpness: "Build", muscle: "Muscle", "breast size": "Breast size", "ass size": "Buttocks" };
       function project(values, colors, parts) {
-        const result2 = {
+        const result = {
           Height: Math.round(130 + values.height * 0.11),
           Shoulders: parts.shoulders === "Wide" ? "Broad" : parts.shoulders,
           "Distinctive detail": parts.markings === "Freckles" ? "Freckles" : "None",
           "Hair style": parts.texture === "Straight" ? "Long straight" : "Waves"
         };
         for (const [key, label] of Object.entries(keys)) {
-          if (Number.isFinite(values[key])) result2[label] = bands[label][Math.round(values[key] * (bands[label].length - 1) / 1e3)];
+          if (Number.isFinite(values[key])) result[label] = bands[label][Math.round(values[key] * (bands[label].length - 1) / 1e3)];
         }
         for (const [k, label] of [["skin", "Skin tone"], ["eye", "Eyes"], ["hair", "Hair color"]]) {
           const index = sc.setup["ob_" + k + "_colors"]?.indexOf(colors[k]);
-          if (tones[k][index]) result2[label] = tones[k][index];
+          if (tones[k][index]) result[label] = tones[k][index];
         }
-        return result2;
+        return result;
       }
       function saveCharacter() {
         const values = Object.fromEntries(fields().map((n) => [n.dataset.var, n.valueAsNumber]));
@@ -1305,12 +1378,14 @@
       }
       document.querySelectorAll('#passages input[type=range][data-obj="$pc"][data-var]').forEach(measures);
       const hub = document.querySelector("#passages .passage:last-child");
+      if (s.ob_fight_start) {
+        s.ob_fight_listeners ||= [];
+        if (!s.ob_fight_listeners.includes(recordBout)) s.ob_fight_listeners.push(recordBout);
+      }
       if (sc.State.passage === "ObscuraHub" && hub && !hub.querySelector(".ob-local-actions") && s.ob_inventory_show) {
         const row = el("div", null, "ob-local-actions");
         row.append(button("Campus radio", () => radio(sc)), button("Inventory", () => s.ob_inventory_show()), button("Equipment", () => s.ob_arms_open()));
         if (s.ob_fights_here()) {
-          s.ob_fight_listeners ||= [];
-          if (!s.ob_fight_listeners.includes(result)) s.ob_fight_listeners.push(result);
           row.append(button("Fight circuit", showCircuit));
         }
         row.append(button("Main menu", () => window.obGame.show()));
