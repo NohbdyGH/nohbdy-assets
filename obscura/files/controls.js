@@ -1,4 +1,28 @@
 (() => {
+  // world/encounter-art.mjs
+  function replayKind(v) {
+    const e = v?.encounter;
+    if (!e || e.consensual !== true || e.pc_witnessing || !(Number(v.pc?.age) >= 18) || !e.rounds || typeof e.partners !== "function" || e.partners().length || e.witnesses?.length) return "";
+    for (const a of e.acts || []) {
+      if (a.subject !== "PC" || a.object !== "PC" || !a["subject parts"]?.includes("hand")) continue;
+      const parts = a["object parts"] || [];
+      if (parts.includes("breasts") || parts.includes("nipples")) return "chest";
+      if (parts.includes("penis")) return "stroke";
+      if (parts.includes("clitoris") || parts.includes("vagina")) return "touch";
+    }
+    return "";
+  }
+  function inkScene(kind, id) {
+    if (!["chest", "stroke", "touch"].includes(kind)) return "";
+    const grad = (k) => "url(#" + id + k + ")";
+    const chest = kind === "chest", stroke = kind === "stroke";
+    const skin = grad("skin"), shade = grad("shade");
+    const hand = stroke ? '<path d="M406 171Q333 120 286 110C250 102 238 80 202 85Q165 86 163 98L168 169Q193 204 252 195L398 267Z"/>' : '<path d="M421 -33Q342 8 299 31Q269 41 238 45Q218 47 198 66L155 96Q147 111 166 109L210 91Q204 115 233 134Q277 144 318 93L421 53Z"/>';
+    const fingers = stroke ? '<path d="M285 120Q231 93 177 99C150 101 148 117 162 121Q143 132 160 144Q146 155 166 165Q157 179 179 185L248 194Q272 192 282 177"/><path fill="none" d="M162 121Q201 117 228 125M160 144Q195 137 224 146M166 165Q195 160 217 168"/><path d="M285 112Q252 71 197 77Q176 82 194 95L227 106Q243 133 258 137"/>' : '<path d="M314 69Q280 67 254 87L192 163Q178 181 169 168Q164 162 173 148L184 129Q153 169 144 154Q138 147 148 131L180 84Q205 51 242 45L300 32"/><path fill="none" d="M184 129L215 87M207 138L239 96M166 104L189 73"/><path fill="#ffe2c5" d="M148 147Q146 136 157 132L161 137Q155 147 148 147M174 164Q172 152 184 150L188 155Q181 165 174 164"/>';
+    const body = chest ? '<path d="M31 -20L12 108Q25 195 88 222L316 223L366 37L340 -25Z"/><path d="M90 -12C54 37 -5 49 17 126C43 205 155 192 176 139Q190 95 158 43M206 36C168 102 178 184 267 182C365 180 369 91 338 55"/><g fill="' + shade + '"><ellipse cx="91" cy="113" rx="26" ry="22"/><ellipse cx="248" cy="111" rx="25" ry="22"/></g><path fill="#a44252" d="M81 111Q90 96 99 111Q94 125 81 111M238 109Q249 96 257 111Q248 124 238 109"/>' : '<path d="M5 -16Q94 4 129 65Q198 97 269 50Q322 1 397 -8L396 229L-8 230Z"/><path fill="' + shade + '" d="M99 49Q140 99 139 217L255 216Q242 100 280 39Q229 95 186 74Z"/>' + (stroke ? '<path d="M137 230Q112 167 163 161L160 53Q148 38 172 14Q192 -3 211 15Q239 40 225 56L231 164Q271 183 243 229Z"/><path fill="' + shade + '" d="M159 64Q143 44 172 14Q196 -5 215 18Q236 45 226 60Q198 50 159 64"/><path fill="none" d="M191 8L192 27M168 69L176 162M205 77Q213 104 203 130"/>' : '<path d="M139 68Q179 71 192 118Q215 65 249 61Q225 103 225 143Q224 187 192 213Q141 190 155 120Z"/><path fill="' + shade + '" d="M190 87Q171 111 175 169L193 204Q225 154 209 116Z"/><path fill="#5d1028" d="M193 117Q178 154 195 188Q207 146 193 117"/><path fill="#ffada3" d="M184 113Q188 93 199 111Q194 124 184 113"/>');
+    return '<svg class="ob-replay ' + kind + '" viewBox="0 0 384 210" role="img" aria-label="Illustrated solo replay"><defs><linearGradient id="' + id + 'skin" x2=".35" y2="1"><stop stop-color="#ffdfc1"/><stop offset=".45" stop-color="#ef9889"/><stop offset=".84" stop-color="#b95261"/><stop offset="1" stop-color="#622039"/></linearGradient><radialGradient id="' + id + 'shade"><stop stop-color="#f28e8e"/><stop offset="1" stop-color="#943348"/></radialGradient></defs><g stroke="#4c1728" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="' + skin + '"><g class="ob-hand">' + hand + '</g><g class="ob-breath">' + body + '</g><g class="ob-hand">' + fingers + "</g></g></svg>";
+  }
+
   // world/circuit.mjs
   function ranking(v) {
     return v.obscuraCircuit ||= { rank: 0, titles: 0, history: [] };
@@ -565,50 +589,7 @@
       };
       const dye = (key, base) => s.ob_lineage.pigments[p[key]] ? "#" + s.ob_lineage.pigments[p[key]] : base;
       const hair = tone("hair", "#382536"), skin = tone("skin", "#d49174"), iris = dye("iris", tone("eye", "#794f35"));
-      const style = ["Wavy", "Curly", "Coiled"].includes(p.texture) ? "Waves" : "Straight";
-      const ears = ["Tufted", "Fox ears", "Wolf ears"].includes(p.ears) ? "Cat" : /tips|points/.test(p.ears) ? "Pointed" : "Rounded";
-      const source = document.getElementById("obf").contentWindow.portraitSVG({
-        Ears: ears,
-        Horns: p.horns,
-        "Hair style": style,
-        "Hair length": 60,
-        "Distinctive detail": p.markings
-      });
-      const art = el("div", null, "ob-headshot");
-      art.innerHTML = source;
-      const svg = art.firstElementChild;
-      const paint = (k, c) => svg.querySelectorAll('[fill="' + k + '"]').forEach((n) => n.setAttribute("fill", c));
-      paint("#302129", hair);
-      paint("#d49174", skin);
-      paint("#f8e6d8", dye("sclera", "#f8e6d8"));
-      paint("#af4153", dye("lipstick", "#af4153"));
-      const path = (data, color, parent = svg) => {
-        const node = document.createElementNS(svg.namespaceURI, "path");
-        node.setAttribute("d", data);
-        node.setAttribute("fill", color);
-        node.setAttribute("stroke", "none");
-        parent.append(node);
-        return node;
-      };
       const pupil = p.pupils === "Inherited" ? /Vertical|Slit/.test(p.eyes) ? "Slit" : "Round" : p.pupils;
-      const pupils = { Slit: "M74 98Q71 104 74 110Q77 104 74 98", Diamond: "M74 99L77 104L74 109L71 104Z", Cross: "M73 99H75V103H78V105H75V109H73V105H70V103H73Z", Star: "M74 99L75 103L79 103L76 105L77 109L74 106L71 109L72 105L69 103L73 103Z" };
-      svg.querySelectorAll('ellipse[cx="74"]').forEach((eye, i) => {
-        const group = eye.parentNode;
-        eye.setAttribute("fill", i ? dye("other iris", iris) : iris);
-        if (pupils[pupil]) {
-          const mark = path(pupils[pupil], "#190f1b", group);
-          group.querySelector("circle").replaceWith(mark);
-        }
-        group.lastElementChild.setAttribute("fill", dye("eyeliner", "#28161b"));
-        const pattern = { Stripes: "M54 110L70 115L55 114ZM56 118L68 122L58 122Z", Spots: "M58 114a3 3 0 1 0 6 0a3 3 0 1 0-6 0M65 120a2 2 0 1 0 4 0a2 2 0 1 0-4 0", Scales: "M56 112l5 3 5-3-5 7ZM63 119l5 3 5-3-5 7Z", Rosettes: "M57 114l4-3 5 3-1 5-5 1Zm3 1 2 3 2-3Z" };
-        if (pattern[p.markings]) path(pattern[p.markings], dye("marking color", "#813e42"), group).setAttribute("fill-rule", "evenodd");
-      });
-      if (p.markings === "Freckles") svg.querySelector('[d^="M61 117"]')?.setAttribute("stroke", dye("marking color", "#713636"));
-      if (p.highlights !== "Natural") path("M43 89Q31 41 85 29Q45 49 43 89M104 26Q159 31 159 81Q139 40 104 26", dye("highlights", hair));
-      const bangs = { Blunt: "M51 70Q91 32 149 69L150 85H50Z", Swept: "M65 42Q91 43 148 95Q105 90 65 42", Curtain: "M100 44Q71 46 53 100Q90 87 100 44Q114 90 150 98Q126 46 100 44" };
-      if (bangs[p.fringe]) path(bangs[p.fringe], hair);
-      const jewelry = { Studs: "M38 119h5v5h-5ZM157 119h5v5h-5Z", Hoops: "M40 120q-10 17 0 17t0-17M160 120q-10 17 0 17t0-17", Septum: "M96 124q4 8 8 0q-4 3-8 0", Brow: "M64 84l3 7 3-1-3-7Z", Lip: "M106 138h4v4h-4Z" };
-      if (jewelry[p.piercings]) path(jewelry[p.piercings], "#ffd89d");
       const desc = el("div", null, "ob-look-copy");
       const eyes = p["other iris"] === "Match" ? p.iris : p.iris + " and " + p["other iris"];
       desc.append(
@@ -616,8 +597,16 @@
         el("p", eyes + " eyes with " + pupil.toLowerCase() + " pupils. " + p.texture + " hair."),
         el("p", [p.ears === "Rounded" ? "" : /ears$/i.test(p.ears) ? p.ears : p.ears + " ears", p.horns === "None" ? "" : p.horns + " horns", p.wings, p.tail, p.markings, p.tattoo === "None" ? "" : p.tattoo + " tattoo on " + p.placement.toLowerCase()].filter((x) => x && x !== "None").join(" · "))
       );
-      svg.setAttribute("aria-label", Array.from(desc.children, (n) => n.textContent).join(". "));
-      box.replaceChildren(art, desc);
+      const inks = el("div", null, "ob-ink-list");
+      for (const [label, color] of [["Hair", hair], ["Skin", skin], ["Iris", iris], ["Other iris", dye("other iris", iris)], ["Markings", dye("marking color", "#713636")]]) {
+        if (label === "Markings" && p.markings === "None") continue;
+        const item = el("span", label);
+        item.style.setProperty("--ink", color);
+        item.dataset.color = color;
+        inks.append(item);
+      }
+      desc.append(inks);
+      box.replaceChildren(desc);
     }
     function lineagePanel(sc, initial) {
       const api = sc.setup.ob_lineage, v = sc.State.variables;
@@ -1367,6 +1356,27 @@
     document.addEventListener("click", (e) => {
       if (small.matches && !e.target.closest("#ui-bar") && !document.querySelector("#ui-bar.stowed")) window.SugarCube?.UIBar?.stow();
     });
+    let sceneNumber = 0;
+    function replay(sc, root) {
+      if (!root || root.querySelector(".ob-art-controls")) return;
+      const kind = replayKind(sc.State.variables);
+      if (!kind) return;
+      const controls = el("div", null, "ob-art-controls nokeys");
+      const frame = el("div", null, "ob-art-frame");
+      const toggle = button("Show illustrated replay", () => {
+        if (frame.childElementCount) {
+          frame.replaceChildren();
+          toggle.textContent = "Show illustrated replay";
+        } else if (replayKind(sc.State.variables) === kind) {
+          frame.innerHTML = inkScene(kind, "obInk" + ++sceneNumber);
+          toggle.textContent = "Hide replay";
+        }
+        toggle.setAttribute("aria-expanded", String(!!frame.childElementCount));
+      });
+      toggle.setAttribute("aria-expanded", "false");
+      controls.append(toggle, frame);
+      root.prepend(controls);
+    }
     function enhance() {
       const sc = window.SugarCube;
       if (!sc?.State || !sc.setup) return;
@@ -1392,6 +1402,7 @@
         hub.prepend(row);
         atlas(sc, hub, row);
       }
+      replay(sc, hub?.querySelector(".ob-intim"));
       if (hub && s.ob_lineage && ["Quickstart", "Prologue4", "ObscuraHub"].includes(sc.State.passage) && !hub.querySelector(".ob-lineage-open")) {
         const initial = sc.State.passage !== "ObscuraHub";
         const open = button(s.ob_lineage.lineages.length > 1 ? "Species · " + s.ob_lineage.read().kind : "Appearance", () => lineagePanel(sc, initial));

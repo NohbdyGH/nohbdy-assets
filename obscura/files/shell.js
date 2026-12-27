@@ -3239,7 +3239,7 @@ function worlds(i){
  directory('My worlds','<div class="strip" style="background-image:url('+esc(artFor(w))+')" ></div><h2>'+esc(w.name)+'</h2><p>'+esc(w.story)+'</p><div class="stack">'+mainBtn('Create character','setupLife()')+btn('Edit a copy','editor(true)','Pen')+btn('World library','manage()','Book')+(i>0?(w.published?external('View listing',panURL+'#item='+encodeURIComponent(w.published),'Temple'):'<small>Public under your creator name. Includes poster, premise, places and residents.</small><button onclick="publishWorld('+i+',this)">Review &amp; publish</button><span role="status" id="postStatus"></span>'):'')+'</div>')
 }
 function lifeCard(a,i,character=false){
- return '<button class="lifeCard" onclick="loadLife('+i+')'+(character?';profile()':'')+'"><span class="avatar">'+(a.portrait?'<img alt="" src="'+esc(a.portrait)+'">':portraitSVG({...defaults(),...a.features}))+'</span><span><strong>'+esc(a.name)+'</strong><small>'+esc(a.world.name)+' · '+esc(a.world.places[a.at].name)+'</small><small>'+(character?a.age+' · '+esc(a.look):clock(a)+' · $'+a.money)+'</small></span>'+icon('Go')+'</button>'
+ return '<button class="lifeCard" onclick="loadLife('+i+')'+(character?';profile()':'')+'"><span class="avatar">'+(a.portrait?'<img alt="" src="'+esc(a.portrait)+'">':monogram(a.name))+'</span><span><strong>'+esc(a.name)+'</strong><small>'+esc(a.world.name)+' · '+esc(a.world.places[a.at].name)+'</small><small>'+(character?a.age+' · '+esc(a.look):clock(a)+' · $'+a.money)+'</small></span>'+icon('Go')+'</button>'
 }
 function library(){
  directory('Saved lives','<div class="stack">'+(db.lives.length?db.lives.map((a,i)=>lifeCard(a,i)).join(''):'<small>No saved lives on this device.</small>')+mainBtn('New life','worlds()','Plus')+'</div>')
@@ -3273,7 +3273,7 @@ window.obTemplates={
 }
 function characters(){
  const list=window.obTemplates.list()
- const cards=list.map((c,i)=>'<article class="templateCard"><span class="avatar">'+(c.portrait?'<img alt="" src="'+esc(c.portrait)+'">':portraitSVG({...defaults(),...c.features}))+'</span><div><strong>'+esc(c.name)+'</strong><small>'+c.age+' years old · '+esc(c.features.Build||'Human')+'</small></div>'+btn('Start a life','chooseCharacter('+i+')')+btn('Remove','removeCharacter('+i+')','','quiet')+'</article>').join('')
+ const cards=list.map((c,i)=>'<article class="templateCard"><span class="avatar">'+(c.portrait?'<img alt="" src="'+esc(c.portrait)+'">':monogram(c.name))+'</span><div><strong>'+esc(c.name)+'</strong><small>'+c.age+' years old · '+esc(c.features.Build||'Human')+'</small></div>'+btn('Start a life','chooseCharacter('+i+')')+btn('Remove','removeCharacter('+i+')','','quiet')+'</article>').join('')
  directory('Characters','<div class="stack">'+(cards||'<p>Save a character during creation to use their appearance in another world.</p>')+mainBtn('Create character','worlds()','Person')+(db.lives.length?'<h2>Current lives</h2>'+db.lives.map((a,i)=>lifeCard(a,i,true)).join(''):'')+'</div>')
 }
 function removeCharacter(i){
@@ -3873,7 +3873,7 @@ function studio(edit=false,template=null){
  card.querySelector('small').textContent=age+' years old · '+(multi?v.Species+' · ':'')+v.Pronouns
  const pic=card.querySelector('.likeness')
  pic.style.backgroundImage=picture?'url('+picture+')':''
- pic.innerHTML=picture?'':portraitSVG(v)
+ pic.hidden=!picture
  card.querySelector('.facts').innerHTML=valuesList(v,['Height','Build','Hair color','Eyes','Skin tone'])
  }
  function render(){
@@ -3934,29 +3934,8 @@ function profile(){
  const v={...defaults(),...life.features,Species:life.look}
  modal(life.name,'<div class="stack">'+(life.portrait?'<img class="headshot" alt="" src="'+esc(life.portrait)+'">':'')+'<p>'+life.age+' years old · '+esc(life.look)+'</p>'+btn('Edit appearance','studio(true)','Pen')+pageKeys.slice(0,-1).map(k=>'<details '+(k==='Identity'?'open':'')+'><summary>'+k+'</summary>'+valuesList(v,Object.keys(pages[k]).filter(field=>life.world.species?.length>1||field!=='Species'&&(k!=='Traits'||field==='Piercings')))+'</details>').join('')+btn('Change outfit','outfit()','Shirt')+btn('History','journal()','Book')+'</div>')
 }
-// The portrait is drawn from saved choices. An uploaded portrait takes precedence.
-function portraitSVG(v){
- const hair=palettes[v['Hair color']]||'#302129',skin=palettes[v['Skin tone']]||'#d49174',eyes=palettes[v.Eyes]||'#4a764e'
- const style=v['Hair style'],length=Math.min(94,Number(v['Hair length'])||0)
- const tip=style==='Buzz cut'?91:style==='Short bob'?133:112+length
- const ear=['Cat','Fox','Wolf'].includes(v.Ears),point=v.Ears==='Pointed'
- const side=flip=>'<g transform="'+(flip?'translate(200 0) scale(-1 1)':'')+'">'+
- (ear?'<path fill="'+hair+'" d="M40 67 Q26 32 33 7 Q62 17 78 43Z"/><path fill="#c47e79" d="M46 54 39 21 65 42Z"/>':'')+
- (v.Horns&&v.Horns!=='None'?'<path fill="#664b52" d="M60 56Q23 43 53 6Q44 30 83 34Z"/>':'')+
- '<path fill="'+skin+'" d="M55 98Q'+(point?'9 64':'24 84')+' 27 99Q39 132 58 127Z"/></g>'
- const eye=flip=>'<g transform="'+(flip?'translate(200 0) scale(-1 1)':'')+'"><path d="M57 90Q73 81 89 90" stroke="'+hair+'" stroke-width="3" fill="none"/><path fill="#f8e6d8" d="M58 100Q74 93 88 104Q72 116 58 100Z"/><ellipse cx="74" cy="104" rx="6" ry="6.5" fill="'+eyes+'"/><circle cx="74" cy="104" r="2.6"/><circle cx="76" cy="102" r="1.7" fill="white" stroke="none"/><path d="M54 96 Q74 91 89 105 Q72 95 60 103Z"/></g>'
- return '<svg role="img" aria-label="Character portrait" viewBox="0 0 200 240" fill="#28161b" stroke="#28161b" stroke-width="1.4" stroke-linejoin="round">'+
- (style==='Ponytail'?'<path fill="'+hair+'" d="M117 45 Q188 3 177 101 T197 210 Q135 212 117 45Z"/>':'')+
- '<path fill="'+hair+'" d="M39 99 Q30 20 102 26 Q170 24 161 109 L172 '+tip+' Q97 '+(tip+12)+' 28 '+tip+'Z"/>'+side(false)+side(true)+
- '<path fill="'+skin+'" d="M80 142 L80 171 Q76 182 35 192 L22 240 H178 L165 192 Q122 183 120 171 L120 142Z"/><path fill="#8b3a37" opacity=".36" stroke="none" d="M80 148H120V162L80 179Z"/>'+
- '<path fill="#681930" d="M-4 244Q2 193 52 184L100 229L148 184Q198 193 204 244Z"/><path stroke="#d89c74" fill="none" d="M65 183L100 209L135 183"/><path fill="#e24b57" d="M100 206L105 213L100 220L95 213Z"/>'+
- '<path fill="'+skin+'" d="M46 82Q49 38 100 38Q151 38 154 82L146 128Q141 146 100 164Q59 146 54 128Z"/>'+eye(false)+eye(true)+
- '<path d="M98 111L95 122L102 124" fill="none" stroke="#9f5855"/><path fill="#af4153" d="M84 135Q98 139 116 133Q102 148 84 135Z"/>'+
- (v['Distinctive detail']==='Freckles'?'<path d="M61 117h2m4 2h1m6-4h2m63 2h-2m-4 2h-1m-6-4h-2"/>':v['Distinctive detail']==='Beauty mark'?'<circle cx="133" cy="117" r="2"/>':'')+
- (v['Facial hair']==='Beard'?'<path fill="'+hair+'" d="M53 118Q83 157 100 150Q121 157 147 118L136 153L100 175L64 153Z"/>':'')+
- '<path fill="'+hair+'" d="'+(style==='Buzz cut'?'M42 90Q29 23 101 25Q170 25 158 90L135 56L64 56Z':'M40 132Q9 28 85 25Q151 8 168 73L156 134Q149 76 120 62L132 89Q104 76 92 52Q77 90 49 93Z')+'"/>'+
- (style==='Braids'?Array.from({length:6},(_,i)=>'<ellipse fill="'+hair+'" cx="43" cy="'+(119+i*13)+'" rx="10" ry="11"/><ellipse fill="'+hair+'" cx="157" cy="'+(119+i*13)+'" rx="10" ry="11"/>').join(''):'')+
- (style==='Waves'?'<path fill="'+hair+'" d="M42 73Q14 98 35 133T19 191Q69 177 48 126T56 68M158 73Q186 98 165 133T181 191Q131 177 152 126T144 68"/>':'')+'</svg>'
+function monogram(name){
+ return '<span class="ob-initial" aria-hidden="true">'+esc(Array.from((name||'').trim())[0]||'O')+'</span>'
 }
 
 Object.assign(icons,{
@@ -4019,7 +3998,7 @@ function enhancePlay(){
  const rail=root.querySelector('aside')
  const row=rail.querySelectorAll('.split')[1]
  row.classList.add('identity')
- row.insertAdjacentHTML('afterbegin','<button aria-label="View character" class="avatar" onclick="profile()">'+(a.portrait?'<img src="'+esc(a.portrait)+'" alt="">':portraitSVG({...defaults(),...a.features}))+'</button>')
+ row.insertAdjacentHTML('afterbegin','<button aria-label="View character" class="avatar" onclick="profile()">'+(a.portrait?'<img src="'+esc(a.portrait)+'" alt="">':monogram(a.name))+'</button>')
  root.querySelector('.read>.pair').insertAdjacentHTML('beforebegin','<div class="eyebrow">Here &amp; now</div>')
  const quick=document.createElement('div')
  quick.className='quick'

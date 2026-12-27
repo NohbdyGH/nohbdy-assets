@@ -167,3 +167,37 @@ html body #story #passages [data-studio] .ob-sheet footer.ob-editor-nav[hidden]{
 .ob-templates summary{cursor:pointer;color:#efc3ab;padding:6px 0;text-align:center}
 .ob-templates :is(select,button,small){width:100%;display:block;box-sizing:border-box;margin:6px 0;overflow-wrap:anywhere}
 .editing-look .ob-templates{display:none}
+
+/* Redwater shares the cover's ink and underline. Keep swatches and action colors intact. */
+:root{--ob-script:"Snell Roundhand","Apple Chancery","URW Chancery L",Georgia,serif;--ob-ink:#ffedda;--ob-edge:#783747}
+html body #story #passages [data-studio] .ob-sheet,html body dialog.ob-circuit{background:linear-gradient(155deg,#2b101c,#10080e 64%);border-color:var(--ob-edge);color:var(--ob-ink)}
+html body #story #passages [data-studio] :is(.ob-modification,.ob-editor-page ul.charcustomize-sliders-container>li,.ob-body-result,.ob-parts fieldset){background:#1f1018!important;border-top:1px solid #693140!important}
+html body #story #passages [data-studio] .ob-sheet h1,html body dialog.ob-circuit h2,html body #story #passages .ob-intim h3{font:italic 500 clamp(24px,2.5vw,34px)/1.25 var(--ob-script)!important;color:#ffd8be!important;overflow-wrap:anywhere}
+html body #story #passages [data-studio] :is(.ob-modification h3,li label,.ob-body-result span,.ob-look-copy strong),html body .ob-look-copy{font:normal 17px/1.4 Georgia,serif!important;color:#f3d4c9!important}
+html body #story #passages [data-studio] :is(.ob-sheet,.ob-editor) .ob-mirror,html body dialog.ob-lineage .ob-mirror{display:block;position:static;padding:.5rem;background:transparent;border:0;border-bottom:1px solid #743445}
+.ob-ink-list{display:flex;flex-wrap:wrap;gap:.5rem 1rem;justify-content:center;font:14px/1.35 Georgia,serif;color:#ffe4ce}
+.ob-ink-list span{display:inline-flex;gap:.4em;align-items:center}
+.ob-ink-list span:before{content:"";width:1.4em;height:.8em;background:var(--ink);border:1px solid #ffffff7a;transform:skew(-12deg)}
+html body #story #passages [data-studio] .ob-sheet .ob-editor-nav :is(button,a),html body #story #passages [data-studio] :is(.ob-trait-bank button,.ob-lineage .ob-choice,.ob-steps button,.ob-part-tabs button):not(.ob-tone),html body #story #passages :is(.ob-fight-actions,.ob-local-actions,.ob-intim,.ob-inv-kinds) :is(button,a),html body dialog.ob-circuit button:not(.ob-tone){
+ font-family:Georgia,serif!important;line-height:1.35!important;background:linear-gradient(#371925,#211019)!important;border:1px solid #743547!important;border-radius:2px!important;box-shadow:inset 0 1px #ffc5a711!important;transition:box-shadow .16s,border-color .16s,color .16s;min-height:36px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+html body #story #passages [data-studio] .ob-sheet .ob-editor-nav :is(button,a),html body dialog.ob-circuit button:not(.ob-tone),html body #story #passages :is(.ob-intim-tab,.ob-local-actions button){color:#ffe6d4!important}
+html body #story #passages :is([data-studio],.ob-fight-actions,.ob-local-actions,.ob-intim,.ob-inv-kinds) :is(button,a):not(.ob-tone,.ob-palette button):is(:hover,:focus-visible,[aria-pressed=true]):not(:disabled),html body dialog.ob-circuit button:not(.ob-tone):is(:hover,:focus-visible,[aria-pressed=true]):enabled{border-color:#cf6774!important;box-shadow:inset 0 -2px #ff5865, inset 0 -12px 18px #9c113635!important}
+html body dialog.ob-circuit button:first-child{float:none}
+html body dialog.ob-circuit button:disabled{opacity:.52;cursor:not-allowed}
+@media(max-width:740px){
+ html body #story #passages [data-studio] .ob-sheet{grid-template-columns:1fr}
+ html body #story #passages [data-studio] .ob-sheet .ob-mirror{display:none}
+ html body #story #passages [data-studio] .ob-sheet footer.ob-editor-nav{grid-area:auto}
+}
+.ob-art-controls{text-align:center;margin:0 auto .7rem}
+.ob-replay{display:block;max-width:100%;width:384px;background:#290a17;margin:.75rem auto;overflow:hidden;border:1px solid #934652}
+.ob-hand,.ob-breath{transform-box:fill-box;transform-origin:50% 90%}
+.ob-hand{animation:ob-caress 1.7s ease-in-out infinite alternate}
+.stroke .ob-hand{animation:ob-stroke 1s ease-in-out infinite alternate}
+.touch .ob-hand{animation:ob-touch 1.2s ease-in-out infinite}
+.ob-breath{animation:ob-inhale 2.5s ease-in-out infinite alternate}
+@keyframes ob-inhale{to{transform:scale(1.015,1.04)}}
+@keyframes ob-caress{from{transform:translate(8px,8px) rotate(-5deg)}to{transform:translate(-16px,-19px) rotate(4deg)}}
+@keyframes ob-stroke{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+@keyframes ob-touch{0%,100%{transform:translate(10px,-22px)}35%{transform:translate(15px,-8px)}70%{transform:translate(2px,0)}}
+@media(prefers-reduced-motion:reduce){.ob-replay *{animation:none!important}}

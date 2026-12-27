@@ -167,3 +167,9 @@ html body #opening .splash .dock button:is(:focus-visible,:hover){background:lin
 .templateShelf{display:grid;gap:8px;margin:14px 0;max-width:100%;min-width:0}
 .templateShelf select{width:100%;box-sizing:border-box}
 @media(max-width:600px){.templateCard{grid-template-columns:48px 1fr}.templateCard button{grid-column:1/-1}}
+
+.ob-initial{display:grid;place-items:center;width:100%;height:100%;color:#ffddc7;background:#310e1d;font:italic 28px/1 "Snell Roundhand","Apple Chancery",Georgia,serif}
+.likeness[hidden]{display:none!important}
+html body :is(.workspace,.creator,dialog:not(.handset)) :is(h1,h2){font-family:"Snell Roundhand","Apple Chancery",Georgia,serif!important;font-style:italic!important;color:#ffd9bc!important}
+html body :is(.workspace,.creator,dialog:not(.handset)) button:not(.avatar,.lifeCard,.swatch,[style*="--"],[style*="background"]){font-family:Georgia,serif!important;border-radius:2px!important;border-color:#763447!important;background:linear-gradient(#351521,#1b0c13)!important;transition:box-shadow .18s,color .18s}
+html body :is(.workspace,.creator,dialog:not(.handset)) button:enabled:is(:hover,:focus-visible,[aria-pressed=true]){box-shadow:inset 0 -2px #ff5865,inset 0 -14px 20px #991b3940!important;color:#ffd5c6!important}
